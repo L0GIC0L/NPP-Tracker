@@ -45,7 +45,9 @@ An Android app that tracks the daily status of every commercial nuclear power re
 
 ## Install
 
-Every push to `main` and every pull request runs the **Android build** workflow. To install the app:
+Download `npp-tracker-(version).apk` from the [latest release](../../releases/latest) and open it on your device.
+
+Every push to `main` and every pull request also makes a test build. To install one:
 
 1. Open the repository's **Actions** tab and pick the latest successful run.
 2. Download the `npp-tracker-apk` artifact and unzip it.
@@ -53,7 +55,7 @@ Every push to `main` and every pull request runs the **Android build** workflow.
 
 Requires Android 8.0 (API 26) or later.
 
-The APK is signed with the shared key in `app/debug.keystore`, so each new build installs over the previous one without uninstalling. That key is public, which is fine for side-loading. If you ever publish to the Play Store, use a private key kept in GitHub Secrets instead.
+Test builds are signed with the shared key in `app/debug.keystore`, so each new one installs over the previous one without uninstalling. That key is public. Releases have a private key, so uninstall a test build before you install a release.
 
 ## Build locally
 
@@ -64,6 +66,14 @@ You need JDK 17 or later and the Android SDK (Android Studio installs both).
 ./gradlew assembleDebug       # debug build
 ./gradlew assembleRelease     # minified release build (app/build/outputs/apk/release/)
 ```
+
+## Releasing
+
+Raise `versionCode` and `versionName` in `app/build.gradle.kts` and write what is new to
+`fastlane/metadata/android/en-US/changelogs/(versionCode).txt`. Once that is merged into `main`, the workflow Release
+tests, builds, signs and publishes it. Changes that leave the version alone release nothing. The secret `RELEASE_KEY`
+holds the signing key in Base64. Without it, or with another key than the latest release has, nothing is published.
+
 
 ## Data sources
 
