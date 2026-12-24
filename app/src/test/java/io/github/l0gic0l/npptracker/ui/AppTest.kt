@@ -1,0 +1,196 @@
+package io.github.l0gic0l.npptracker.ui
+
+import android.app.Application
+import android.os.Looper
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import io.github.l0gic0l.npptracker.data.AccentColor
+import io.github.l0gic0l.npptracker.data.Corners
+import io.github.l0gic0l.npptracker.data.PaletteStyle
+import io.github.l0gic0l.npptracker.data.ThemeMode
+import io.github.l0gic0l.npptracker.data.UiPrefs
+import io.github.l0gic0l.npptracker.ui.adaptive.Fold
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** The whole app on a made-up report. With -Proborazzi.test.record=true it leaves pictures in src/test/screenshots. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], application = Application::class, qualifiers = "w411dp-h891dp-xhdpi")
+class AppTest {
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private lateinit var model: NppViewModel
+
+    private fun open(prefs: UiPrefs = UiPrefs(theme = ThemeMode.LIGHT, dynamicColor = false), fold: Fold = Fold()) {
+        writeSampleReport(compose.activity.application)
+        // A factory of its own: the usual one keeps the Application of the first test for all of them.
+        model = ViewModelProvider(compose.activity, viewModelFactory { initializer { NppViewModel(compose.activity.application) } })[NppViewModel::class.java]
+        model.changeLook { prefs }
+        compose.setContent { NppApp(model, fold) }
+        compose.waitUntil(20_000) { shadowOf(Looper.getMainLooper()).idle(); model.state.value.units.isNotEmpty() }
+        compose.waitForIdle()
+    }
+
+    private fun go(tab: String) {
+        compose.onAllNodesWithText(tab).onFirst().performClick()
+        compose.waitForIdle()
+    }
+
+    private fun picture(name: String) = captureScreenRoboImage("src/test/screenshots/$name.png")
+
+    private fun tour(name: String, prefs: UiPrefs) {
+        open(prefs)
+        picture("$name-units")
+        go("Overview")
+        picture("$name-overview")
+        go("Restarts")
+        picture("$name-restarts")
+        go("Settings")
+        picture("$name-settings")
+        go("Look")
+        picture("$name-look")
+    }
+
+    @Test fun light() = tour("light", UiPrefs(theme = ThemeMode.LIGHT, dynamicColor = false))
+
+    @Test fun dark() = tour("dark", UiPrefs(theme = ThemeMode.DARK, dynamicColor = false))
+
+    @Test fun another() = tour("another", UiPrefs(theme = ThemeMode.DARK, dynamicColor = false, pureBlack = true, accent = AccentColor.RED, palette = PaletteStyle.PLAYFUL, corners = Corners.SHARP))
+
+    @Test
+    fun aUnitOpensFromTheOverview() {
+        open()
+        go("Overview")
+        val name = model.state.value.units.first { it.power == 0 }.name
+        compose.onAllNodesWithText(name).onFirst().performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Power history").assertExists()
+        picture("light-unit")
+    }
+
+    @Test
+    fun settingsChangeTheLookAndAreKept() {
+        open()
+        go("Settings")
+        go("Look")
+        compose.onNodeWithText("Dark").performScrollTo().performClick()
+        compose.onNodeWithText("Sharp").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(ThemeMode.DARK, model.look.value.theme)
+        assertEquals(Corners.SHARP, model.look.value.corners)
+        // As after the app was closed.
+        assertEquals(model.look.value, NppViewModel(compose.activity.application).look.value)
+    }
+
+    @Test
+    fun accentsWaitForDynamicColorToGoOff() {
+        open(UiPrefs(theme = ThemeMode.LIGHT))
+        go("Settings")
+        go("Look")
+        compose.onNodeWithContentDescription("Teal").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("Dynamic color").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Teal").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(AccentColor.TEAL, model.look.value.accent)
+    }
+
+    @Test
+    fun theSearchFindsASettingAndChangesIt() {
+        open()
+        go("Settings")
+        go("Search settings")
+        compose.onNode(hasSetTextAction()).performTextInput("reduce mot")
+        compose.onNodeWithText("Reduce motion").performClick()
+        compose.waitForIdle()
+        assertTrue(model.look.value.reduceMotion)
+        picture("light-search")
+    }
+
+    @Test
+    fun resetAsksFirst() {
+        open()
+        model.toggleStar(model.state.value.units.first().name)
+        go("Settings")
+        go("About and reset")
+        go("Reset settings")
+        compose.onNodeWithText("Reset").performClick()
+        compose.waitForIdle()
+        assertEquals(UiPrefs(), model.look.value)
+        assertEquals(1, model.state.value.starred.size)
+    }
+
+    @Test
+    fun backGoesThroughSettingsToTheUnits() {
+        open()
+        go("Settings")
+        go("Motion")
+        picture("light-motion")
+        fun back() = compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }.also { compose.waitForIdle() }
+        back()
+        compose.onNodeWithText("Search settings").assertIsDisplayed()
+        back()
+        compose.onNodeWithText("Search units, states, operators").assertIsDisplayed()
+    }
+
+    @Test
+    fun theAboutDialogOpensFromSettings() {
+        open()
+        go("Settings")
+        go("About and reset")
+        compose.onAllNodesWithText("About NPP Tracker").onFirst().performClick()
+        compose.onNodeWithText("NRC report").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w841dp-h701dp-xhdpi")
+    fun cardsKeepClearOfAHingeInTheMiddle() {
+        // 841 dp at two pixels each, with a hinge of 20 pixels.
+        val hinge = Rect(831f, 0f, 851f, 1402f)
+        open(fold = Fold(book = true, hinge = hinge))
+        go("Overview")
+        val left = compose.onNodeWithText("Fleet status").fetchSemanticsNode().boundsInWindow
+        val right = compose.onAllNodesWithText("Offline ·", substring = true).fetchSemanticsNodes().map { it.boundsInWindow }.maxBy { it.left } // the other one is in the legend
+        assertTrue("$left", left.right <= hinge.left)
+        assertTrue("$right", right.left >= hinge.right)
+        picture("book-overview")
+        go("Settings")
+        go("Look")
+        picture("book-look")
+    }
+
+    @Test
+    @Config(qualifiers = "w701dp-h841dp-xhdpi")
+    fun settingsKeepClearOfAHingeAcross() {
+        val hinge = Rect(0f, 831f, 1402f, 851f)
+        open(fold = Fold(tabletop = true, hinge = hinge))
+        go("Settings")
+        go("Look")
+        val rows = compose.onAllNodes(hasScrollAction()).fetchSemanticsNodes().maxOf { it.boundsInWindow.top }
+        assertTrue("$rows", rows >= hinge.bottom)
+        picture("tabletop-look")
+    }
+}

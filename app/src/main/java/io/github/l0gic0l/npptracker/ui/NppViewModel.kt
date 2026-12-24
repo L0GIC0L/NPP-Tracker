@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.l0gic0l.npptracker.data.LookStore
 import io.github.l0gic0l.npptracker.data.NrcRepository
 import io.github.l0gic0l.npptracker.data.PowerReport
 import io.github.l0gic0l.npptracker.data.PowerStatus
@@ -13,11 +14,13 @@ import io.github.l0gic0l.npptracker.data.ReactorUnit
 import io.github.l0gic0l.npptracker.data.RestartData
 import io.github.l0gic0l.npptracker.data.RestartProject
 import io.github.l0gic0l.npptracker.data.RestartRepository
+import io.github.l0gic0l.npptracker.data.UiPrefs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.Instant
@@ -93,6 +96,14 @@ class NppViewModel(application: Application) : AndroidViewModel(application) {
         NppUiState(starred = prefs.getStringSet(KEY_STARRED, emptySet()).orEmpty().toSet())
     )
     val state: StateFlow<NppUiState> = _state.asStateFlow()
+
+    private val lookStore = LookStore(prefs)
+    private val _look = MutableStateFlow(lookStore.load())
+
+    /** The look and motion chosen in Settings. */
+    val look: StateFlow<UiPrefs> = _look.asStateFlow()
+
+    fun changeLook(change: UiPrefs.() -> UiPrefs) = lookStore.save(_look.updateAndGet { it.change() })
 
     init {
         viewModelScope.launch {

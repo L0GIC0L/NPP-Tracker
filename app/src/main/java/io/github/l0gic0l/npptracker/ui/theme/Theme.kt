@@ -1,83 +1,213 @@
 package io.github.l0gic0l.npptracker.ui.theme
 
+import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import io.github.l0gic0l.npptracker.data.Contrast
+import io.github.l0gic0l.npptracker.data.MotionStyle
+import io.github.l0gic0l.npptracker.data.PaletteStyle
 import io.github.l0gic0l.npptracker.data.PowerStatus
+import io.github.l0gic0l.npptracker.data.ThemeMode
+import io.github.l0gic0l.npptracker.data.UiPrefs
 
-// Fallback scheme for Android 11 and lower, generated from a blue seed (#0061A4).
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF0061A4), onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFD1E4FF), onPrimaryContainer = Color(0xFF001D36),
-    inversePrimary = Color(0xFF9ECAFF),
-    secondary = Color(0xFF535F70), onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFD7E3F7), onSecondaryContainer = Color(0xFF101C2B),
-    tertiary = Color(0xFF6B5778), onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFF2DAFF), onTertiaryContainer = Color(0xFF251431),
-    error = Color(0xFFBA1A1A), onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFFFDAD6), onErrorContainer = Color(0xFF410002),
-    background = Color(0xFFF9F9FC), onBackground = Color(0xFF1A1C1E),
-    surface = Color(0xFFF9F9FC), onSurface = Color(0xFF1A1C1E),
-    surfaceVariant = Color(0xFFDFE2EB), onSurfaceVariant = Color(0xFF43474E),
-    surfaceTint = Color(0xFF0061A4),
-    inverseSurface = Color(0xFF2F3033), inverseOnSurface = Color(0xFFF1F0F4),
-    outline = Color(0xFF73777F), outlineVariant = Color(0xFFC3C7CF),
-    surfaceBright = Color(0xFFF9F9FC), surfaceDim = Color(0xFFD9DADD),
-    surfaceContainerLowest = Color(0xFFFFFFFF), surfaceContainerLow = Color(0xFFF3F3F6),
-    surfaceContainer = Color(0xFFEDEEF1), surfaceContainerHigh = Color(0xFFE7E8EB),
-    surfaceContainerHighest = Color(0xFFE2E2E5),
+    primary = Color(0xFF3A5BA9),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFDAE2FF),
+    onPrimaryContainer = Color(0xFF001946),
+    secondary = Color(0xFF575E71),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFDBE2F9),
+    onSecondaryContainer = Color(0xFF141B2C),
+    tertiary = Color(0xFF8B5000),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFFFDCBE),
+    onTertiaryContainer = Color(0xFF2C1600),
+    background = Color(0xFFFAF8FF),
+    surface = Color(0xFFFAF8FF),
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF9ECAFF), onPrimary = Color(0xFF003258),
-    primaryContainer = Color(0xFF00497D), onPrimaryContainer = Color(0xFFD1E4FF),
-    inversePrimary = Color(0xFF0061A4),
-    secondary = Color(0xFFBBC7DB), onSecondary = Color(0xFF253140),
-    secondaryContainer = Color(0xFF3B4858), onSecondaryContainer = Color(0xFFD7E3F7),
-    tertiary = Color(0xFFD6BEE4), onTertiary = Color(0xFF3B2948),
-    tertiaryContainer = Color(0xFF523F5F), onTertiaryContainer = Color(0xFFF2DAFF),
-    error = Color(0xFFFFB4AB), onError = Color(0xFF690005),
-    errorContainer = Color(0xFF93000A), onErrorContainer = Color(0xFFFFDAD6),
-    background = Color(0xFF111316), onBackground = Color(0xFFE2E2E6),
-    surface = Color(0xFF111316), onSurface = Color(0xFFE2E2E6),
-    surfaceVariant = Color(0xFF43474E), onSurfaceVariant = Color(0xFFC3C7CF),
-    surfaceTint = Color(0xFF9ECAFF),
-    inverseSurface = Color(0xFFE2E2E6), inverseOnSurface = Color(0xFF2F3033),
-    outline = Color(0xFF8D9199), outlineVariant = Color(0xFF43474E),
-    surfaceBright = Color(0xFF37393C), surfaceDim = Color(0xFF111316),
-    surfaceContainerLowest = Color(0xFF0C0E11), surfaceContainerLow = Color(0xFF1A1C1E),
-    surfaceContainer = Color(0xFF1E2022), surfaceContainerHigh = Color(0xFF282A2D),
-    surfaceContainerHighest = Color(0xFF333538),
+    primary = Color(0xFFB1C5FF),
+    onPrimary = Color(0xFF002C70),
+    primaryContainer = Color(0xFF1D438F),
+    onPrimaryContainer = Color(0xFFDAE2FF),
+    secondary = Color(0xFFBFC6DC),
+    onSecondary = Color(0xFF293041),
+    secondaryContainer = Color(0xFF3F4759),
+    onSecondaryContainer = Color(0xFFDBE2F9),
+    tertiary = Color(0xFFFFB870),
+    onTertiary = Color(0xFF4A2800),
+    tertiaryContainer = Color(0xFF6A3B00),
+    onTertiaryContainer = Color(0xFFFFDCBE),
+    background = Color(0xFF121318),
+    surface = Color(0xFF121318),
 )
+
+/** The app's theme as set in Settings, for the whole app. */
+@Composable
+fun NppTheme(prefs: UiPrefs, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalPrefs provides prefs) {
+        NppTheme(
+            mode = prefs.theme, dynamicColor = prefs.dynamicColor, pureBlack = prefs.pureBlack, accentHue = prefs.accentHue,
+            palette = prefs.palette, contrast = prefs.contrast, corners = prefs.corners.factor, bouncy = prefs.motion == MotionStyle.BOUNCY,
+            content = content,
+        )
+    }
+}
 
 @Composable
 fun NppTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    mode: ThemeMode = ThemeMode.SYSTEM,
     dynamicColor: Boolean = true,
+    pureBlack: Boolean = false,
+    /** Degrees to turn the built-in palette round the colour wheel; not used with wallpaper colours. */
+    accentHue: Float = 0f,
+    palette: PaletteStyle = PaletteStyle.VIBRANT,
+    contrast: Contrast = Contrast.NORMAL,
+    /** Rounding of every card and button relative to the default. */
+    corners: Float = 1f,
+    /** Springs that overshoot (Material's expressive motion) or glide to a stop (its standard motion). */
+    bouncy: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColors
-        else -> LightColors
+    val dark = when (mode) {
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
     }
-    MaterialTheme(colorScheme = colorScheme, content = content)
+    val context = LocalContext.current
+    val wallpaper = remember(dark, dynamicColor, context, LocalConfiguration.current) { if (dynamicColor) wallpaperScheme(context, dark) else null }
+    val scheme = remember(wallpaper, dark, pureBlack, accentHue, palette, contrast) {
+        (wallpaper ?: builtInScheme(dark, accentHue)).styled(palette, dark).let { if (dark && pureBlack) it.blackened() else it }.contrasted(contrast, dark)
+    }
+    val status = remember(wallpaper, dark, contrast) { StatusColors((wallpaper ?: builtInScheme(dark, 0f)).contrasted(contrast, dark)) }
+    CompositionLocalProvider(LocalCorners provides corners, LocalDark provides dark, LocalStatusColors provides status) {
+        MaterialTheme(
+            colorScheme = animateColorScheme(scheme),
+            motionScheme = if (bouncy) MotionScheme.expressive() else MotionScheme.standard(),
+            shapes = remember(corners) { scaledShapes(corners) },
+            content = content,
+        )
+    }
 }
 
+/** Null where the phone has no colours to give. */
+private fun wallpaperScheme(context: Context, dark: Boolean): ColorScheme? =
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) null else if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+
+/** The app's own colours, turned to an accent, for phones without wallpaper colours or with them switched off. */
+fun builtInScheme(dark: Boolean, accentHue: Float): ColorScheme = (if (dark) DarkColors else LightColors).rotateHue(accentHue)
+
+/** Rounding set in Settings, as a factor on every corner; see [corner]. */
+val LocalCorners = staticCompositionLocalOf { 1f }
+
+/** Whether the dark theme is on, whoever chose it. */
+val LocalDark = staticCompositionLocalOf { false }
+
+/** The preferences, for parts far below the view model. */
+val LocalPrefs = staticCompositionLocalOf { UiPrefs() }
+
+/**
+ * The colors of the power statuses. They follow the wallpaper but neither the accent nor the palette: a red accent would
+ * make a unit at full power look like one that is offline, and the Mono palette would make all but those look the same.
+ */
+@Immutable
+class StatusColors internal constructor(private val scheme: ColorScheme) {
+    fun of(status: PowerStatus): Color = when (status) {
+        PowerStatus.FULL -> scheme.primary
+        PowerStatus.REDUCED -> scheme.tertiary
+        PowerStatus.OFFLINE -> scheme.error
+    }
+
+    /** The color of a card about a unit with that status, and the color of the text on it. */
+    fun card(status: PowerStatus): Pair<Color, Color> = when (status) {
+        PowerStatus.FULL -> scheme.primaryContainer to scheme.onPrimaryContainer
+        PowerStatus.REDUCED -> scheme.tertiaryContainer to scheme.onTertiaryContainer
+        PowerStatus.OFFLINE -> scheme.errorContainer to scheme.onErrorContainer
+    }
+}
+
+val LocalStatusColors = staticCompositionLocalOf { StatusColors(LightColors) }
+
 /** The color used for a power status everywhere in the app (rings, chips, charts). */
-fun ColorScheme.statusColor(status: PowerStatus): Color = when (status) {
-    PowerStatus.FULL -> primary
-    PowerStatus.REDUCED -> tertiary
-    PowerStatus.OFFLINE -> error
+@Composable
+@ReadOnlyComposable
+fun statusColor(status: PowerStatus): Color = LocalStatusColors.current.of(status)
+
+/** A rounded corner of [size], scaled by the Corners setting. */
+@Composable
+@ReadOnlyComposable
+fun corner(size: Dp): RoundedCornerShape = RoundedCornerShape(size * LocalCorners.current)
+
+/** Material's corner sizes, scaled. */
+private fun scaledShapes(factor: Float): Shapes {
+    fun r(size: Int) = RoundedCornerShape((size * factor).dp)
+    return Shapes(
+        extraSmall = r(4), small = r(8), medium = r(12), large = r(16), extraLarge = r(28),
+        largeIncreased = r(20), extraLargeIncreased = r(32), extraExtraLarge = r(48),
+    )
+}
+
+/** The primary colour of the built-in palette turned by [hueShift], for colour swatches. */
+fun accentSwatch(hueShift: Float): Color = LightColors.primary.tuned(hueShift, 1.7f)
+
+/** Theme changes fade between colours instead of snapping. */
+@Composable
+private fun animateColorScheme(target: ColorScheme): ColorScheme {
+    val spec = tween<Color>(400)
+    @Composable
+    fun a(c: Color) = animateColorAsState(c, spec, label = "scheme").value
+    return target.copy(
+        primary = a(target.primary),
+        onPrimary = a(target.onPrimary),
+        primaryContainer = a(target.primaryContainer),
+        onPrimaryContainer = a(target.onPrimaryContainer),
+        secondary = a(target.secondary),
+        onSecondary = a(target.onSecondary),
+        secondaryContainer = a(target.secondaryContainer),
+        onSecondaryContainer = a(target.onSecondaryContainer),
+        tertiary = a(target.tertiary),
+        onTertiary = a(target.onTertiary),
+        tertiaryContainer = a(target.tertiaryContainer),
+        onTertiaryContainer = a(target.onTertiaryContainer),
+        background = a(target.background),
+        onBackground = a(target.onBackground),
+        surface = a(target.surface),
+        onSurface = a(target.onSurface),
+        surfaceVariant = a(target.surfaceVariant),
+        onSurfaceVariant = a(target.onSurfaceVariant),
+        outline = a(target.outline),
+        outlineVariant = a(target.outlineVariant),
+        surfaceContainerLowest = a(target.surfaceContainerLowest),
+        surfaceContainerLow = a(target.surfaceContainerLow),
+        surfaceContainer = a(target.surfaceContainer),
+        surfaceContainerHigh = a(target.surfaceContainerHigh),
+        surfaceContainerHighest = a(target.surfaceContainerHighest),
+        error = a(target.error),
+        errorContainer = a(target.errorContainer),
+        onErrorContainer = a(target.onErrorContainer),
+    )
 }

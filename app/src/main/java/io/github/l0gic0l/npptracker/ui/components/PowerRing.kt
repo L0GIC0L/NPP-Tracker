@@ -36,7 +36,7 @@ fun PowerRing(
     textStyle: TextStyle = MaterialTheme.typography.labelLarge,
 ) {
     val description = stringResource(R.string.power_percent, power)
-    val color = MaterialTheme.colorScheme.statusColor(status)
+    val color = statusColor(status)
     Box(
         modifier = modifier
             .size(size)
@@ -61,7 +61,7 @@ fun PowerRing(
 fun ChangeIndicator(change: Int, modifier: Modifier = Modifier) {
     if (change == 0) return
     val up = change > 0
-    val color = if (up) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+    val color = statusColor(if (up) PowerStatus.FULL else PowerStatus.OFFLINE)
     val description = stringResource(if (up) R.string.change_up else R.string.change_down, kotlin.math.abs(change))
     Row(
         modifier = modifier.clearAndSetSemantics { contentDescription = description },

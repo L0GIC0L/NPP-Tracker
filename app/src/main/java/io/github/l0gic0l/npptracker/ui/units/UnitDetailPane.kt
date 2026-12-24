@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -58,7 +57,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.l0gic0l.npptracker.R
-import io.github.l0gic0l.npptracker.data.PowerStatus
 import io.github.l0gic0l.npptracker.data.Reactor
 import io.github.l0gic0l.npptracker.data.ReactorUnit
 import io.github.l0gic0l.npptracker.data.RestartProject
@@ -78,6 +76,8 @@ import io.github.l0gic0l.npptracker.ui.components.formatNumber
 import io.github.l0gic0l.npptracker.ui.components.labelRes
 import io.github.l0gic0l.npptracker.ui.components.reactorTypeName
 import io.github.l0gic0l.npptracker.ui.components.regionName
+import io.github.l0gic0l.npptracker.ui.theme.LocalStatusColors
+import io.github.l0gic0l.npptracker.ui.theme.corner
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -152,12 +152,7 @@ fun UnitDetailPane(
 
 @Composable
 private fun StatusCard(unit: ReactorUnit) {
-    val colors = MaterialTheme.colorScheme
-    val (container, onContainer) = when (unit.status) {
-        PowerStatus.FULL -> colors.primaryContainer to colors.onPrimaryContainer
-        PowerStatus.REDUCED -> colors.tertiaryContainer to colors.onTertiaryContainer
-        PowerStatus.OFFLINE -> colors.errorContainer to colors.onErrorContainer
-    }
+    val (container, onContainer) = LocalStatusColors.current.card(unit.status)
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = container, contentColor = onContainer),
@@ -350,7 +345,7 @@ private fun SiteCard(siteUnits: List<ReactorUnit>, onUnitClick: (String) -> Unit
                     leadingContent = { PowerRing(unit.power, unit.status, size = 40.dp, textStyle = MaterialTheme.typography.labelMedium) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(corner(12.dp))
                         .clickable { onUnitClick(unit.name) },
                 )
             }

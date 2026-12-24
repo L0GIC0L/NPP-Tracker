@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -20,12 +19,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Refresh
@@ -69,7 +65,9 @@ import io.github.l0gic0l.npptracker.ui.components.formatNumber
 import io.github.l0gic0l.npptracker.ui.components.formatPartialDate
 import io.github.l0gic0l.npptracker.ui.components.labelRes
 import io.github.l0gic0l.npptracker.ui.screens.AppTopBar
+import io.github.l0gic0l.npptracker.ui.screens.CardGrid
 import io.github.l0gic0l.npptracker.ui.screens.RefreshableContent
+import io.github.l0gic0l.npptracker.ui.theme.corner
 
 /** Shut-down plants that are being returned to service, with each project's progress. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -101,30 +99,29 @@ fun RestartsScreen(
             return@Scaffold
         }
         RefreshableContent(state.isRefreshing, onRefresh, Modifier.padding(padding)) {
-            LazyVerticalStaggeredGrid(
-                columns = StaggeredGridCells.Adaptive(minSize = 360.dp),
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalItemSpacing = 12.dp,
-            ) {
-                item(key = "summary", span = StaggeredGridItemSpan.FullLine) { RestartSummaryCard(data.projects) }
-                items(data.projects, key = { it.id }) { project ->
-                    RestartCard(
-                        project = project,
-                        unit = project.nrcUnit?.let { state.unit(it) },
-                        onUnitClick = onUnitClick,
-                    )
-                }
-                item(key = "disclaimer", span = StaggeredGridItemSpan.FullLine) {
-                    Text(
-                        text = stringResource(R.string.restarts_disclaimer),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 4.dp),
-                    )
-                }
-            }
+            CardGrid(
+                minColumn = 360.dp,
+                first = {
+                    item(key = "summary", span = StaggeredGridItemSpan.FullLine) { RestartSummaryCard(data.projects) }
+                },
+                second = {
+                    items(data.projects, key = { it.id }) { project ->
+                        RestartCard(
+                            project = project,
+                            unit = project.nrcUnit?.let { state.unit(it) },
+                            onUnitClick = onUnitClick,
+                        )
+                    }
+                    item(key = "disclaimer", span = StaggeredGridItemSpan.FullLine) {
+                        Text(
+                            text = stringResource(R.string.restarts_disclaimer),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 4.dp),
+                        )
+                    }
+                },
+            )
         }
     }
 }
@@ -226,7 +223,7 @@ fun RestartCard(project: RestartProject, unit: ReactorUnit?, onUnitClick: (Strin
                             style = MaterialTheme.typography.bodySmall.copy(textDecoration = TextDecoration.Underline),
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
-                                .clip(RoundedCornerShape(4.dp))
+                                .clip(corner(4.dp))
                                 .clickable { runCatching { uriHandler.openUri(source.url) } }
                                 .padding(vertical = 4.dp),
                         )
@@ -252,7 +249,7 @@ fun RestartCard(project: RestartProject, unit: ReactorUnit?, onUnitClick: (Strin
 private fun LiveStatus(unit: ReactorUnit, onUnitClick: (String) -> Unit) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(16.dp),
+        shape = corner(16.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
