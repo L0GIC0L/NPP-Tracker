@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +17,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import io.github.l0gic0l.npptracker.R
 import io.github.l0gic0l.npptracker.data.RestartStage
+import io.github.l0gic0l.npptracker.ui.theme.corner
 
 /** A segmented bar showing how far a restart has progressed, with the current and next stage. */
 @Composable
@@ -37,7 +37,7 @@ fun StageProgress(stage: RestartStage, modifier: Modifier = Modifier) {
                     Modifier
                         .weight(1f)
                         .height(8.dp)
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(corner(4.dp))
                         .background(if (s.ordinal <= stage.ordinal) colors.primary else colors.primary.copy(alpha = 0.18f)),
                 )
             }

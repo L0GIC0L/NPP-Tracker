@@ -31,7 +31,10 @@ An Android app that tracks the daily status of every commercial nuclear power re
   - a dated timeline of milestones, plus the target date, capacity, design, power buyer and federal financing
   - links to the sources and the NRC page
   - for a restart that already appears in the NRC daily report (Palisades), its live status and a link to its unit page; that unit is marked "Restarting" in the lists
-- **Material 3 throughout**: dynamic color (Material You) on Android 12 and later, light and dark themes, edge-to-edge layout.
+- **Settings for the look**, with a search and live previews:
+  - light, dark or pure black; colors from the wallpaper (Android 12 and later), or eleven accents and any hue of your own
+  - four palettes, three levels of contrast and four corner sizes; the colors for full, reduced and offline stay the same with every accent and palette
+  - springs that bounce or glide, their speed, and **Reduce motion**
 - **Works offline**: the last report is cached on the device, and pulling down refreshes it.
 
 ### Foldables and tablets
@@ -39,6 +42,7 @@ An Android app that tracks the daily status of every commercial nuclear power re
 - The navigation bar becomes a navigation rail on wider windows.
 - From medium width up (an unfolded foldable or a portrait tablet), the unit list and the unit details are shown side by side. The divider between them can be dragged, and the panes stay clear of a foldable's hinge.
 - The overview cards flow into as many columns as fit.
+- On a foldable half open, the overview, the restarts and the settings split at the hinge.
 - The selected unit, filters and scroll position are kept through rotation, resizing and fold/unfold.
 
 <img src="docs/screenshots/foldable-list-detail.png" width="420" alt="List and details side by side on an unfolded foldable">
@@ -62,7 +66,7 @@ Test builds are signed with the shared key in `app/debug.keystore`, so each new 
 You need JDK 17 or later and the Android SDK (Android Studio installs both).
 
 ```sh
-./gradlew testDebugUnitTest   # unit tests
+./gradlew testDebugUnitTest   # unit and screen tests; -Proborazzi.test.record=true saves pictures in app/src/test/screenshots
 ./gradlew assembleDebug       # debug build
 ./gradlew assembleRelease     # minified release build (app/build/outputs/apk/release/)
 ```
@@ -95,12 +99,16 @@ Power is reported as a percentage of licensed thermal power as of the morning of
 app/src/main/java/io/github/l0gic0l/npptracker/
 ├── data/          NRC download and cache, report parser, unit and fleet statistics, restart projects
 ├── ui/
-│   ├── NppApp.kt        app shell: adaptive navigation suite, about dialog
+│   ├── NppApp.kt        app shell: look, adaptive navigation suite, about dialog
 │   ├── NppViewModel.kt  state, filtering, sorting, starred units
 │   ├── units/           list/detail pane scaffold, list pane, detail pane
 │   ├── overview/        fleet dashboard
 │   ├── restarts/        plant restart projects
+│   ├── settings/        the settings, their search and previews
 │   ├── components/      power ring, chart, cards, formatting
-│   └── theme/           Material 3 theme (dynamic color with a fallback scheme)
+│   ├── adaptive/        the split at a foldable's hinge
+│   ├── expressive/      Material 3 Expressive parts: shapes, connected buttons, stacks
+│   ├── motion/          animation speed and Reduce motion
+│   └── theme/           Material 3 theme: wallpaper or built-in colors, palettes, contrast, corners
 tools/generate_reactors.py   regenerates the bundled unit details
 ```

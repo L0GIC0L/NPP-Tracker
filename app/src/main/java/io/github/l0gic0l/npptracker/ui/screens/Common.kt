@@ -3,9 +3,13 @@ package io.github.l0gic0l.npptracker.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material3.Button
@@ -23,9 +27,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.l0gic0l.npptracker.R
 import io.github.l0gic0l.npptracker.ui.NppUiState
+import io.github.l0gic0l.npptracker.ui.adaptive.HingeSplit
+import io.github.l0gic0l.npptracker.ui.adaptive.currentFold
 import io.github.l0gic0l.npptracker.ui.components.formatMedium
 import java.time.LocalDate
 
@@ -108,3 +115,28 @@ fun RefreshableContent(
         content()
     }
 }
+
+/**
+ * Cards in as many columns as the window has room for. On a foldable half open [first] and [second] lie on either side of
+ * the hinge, each scrolling by itself, so that no card runs across it.
+ */
+@Composable
+fun CardGrid(minColumn: Dp, first: LazyStaggeredGridScope.() -> Unit, second: LazyStaggeredGridScope.() -> Unit) {
+    val fold = currentFold()
+    if (fold.halfOpen) {
+        HingeSplit(fold.book, fold.hinge, first = { CardColumns(minColumn, it, first) }, second = { CardColumns(minColumn, it, second) })
+    } else {
+        CardColumns(minColumn, Modifier.fillMaxSize()) { first(); second() }
+    }
+}
+
+@Composable
+private fun CardColumns(minColumn: Dp, modifier: Modifier, cards: LazyStaggeredGridScope.() -> Unit) = LazyVerticalStaggeredGrid(
+    columns = StaggeredGridCells.Adaptive(minSize = minColumn),
+    modifier = modifier,
+    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    verticalItemSpacing = 12.dp,
+    content = cards,
+)
+

@@ -7,18 +7,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.filled.Refresh
@@ -71,9 +67,11 @@ import io.github.l0gic0l.npptracker.ui.components.labelRes
 import io.github.l0gic0l.npptracker.ui.components.regionName
 import io.github.l0gic0l.npptracker.ui.components.unitSupportingText
 import io.github.l0gic0l.npptracker.ui.screens.AppTopBar
+import io.github.l0gic0l.npptracker.ui.screens.CardGrid
 import io.github.l0gic0l.npptracker.ui.screens.LoadingOrError
 import io.github.l0gic0l.npptracker.ui.screens.RefreshableContent
 import io.github.l0gic0l.npptracker.ui.screens.reportSubtitle
+import io.github.l0gic0l.npptracker.ui.theme.corner
 import io.github.l0gic0l.npptracker.ui.theme.statusColor
 
 /** Fleet-wide dashboard. Cards flow into as many columns as the window has room for. */
@@ -117,66 +115,65 @@ fun OverviewScreen(
                 val changed = remember(units) {
                     units.filter { it.change != 0 }.sortedByDescending { kotlin.math.abs(it.change) }
                 }
-                LazyVerticalStaggeredGrid(
-                    columns = StaggeredGridCells.Adaptive(minSize = 340.dp),
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalItemSpacing = 12.dp,
-                ) {
-                    item(key = "status", span = StaggeredGridItemSpan.FullLine) { FleetStatusCard(units) }
-                    item(key = "trend", span = StaggeredGridItemSpan.FullLine) { FleetTrendCard(units) }
-                    item(key = "offline") {
-                        UnitListCard(
-                            title = stringResource(R.string.offline_units) + " · ${offline.size}",
-                            units = offline,
-                            emptyText = stringResource(R.string.none_offline),
-                            supporting = { unit ->
-                                val days = unit.streakDays
-                                val offlineFor = pluralStringResource(
-                                    if (unit.streakCoversHistory) R.plurals.offline_for_at_least else R.plurals.offline_for,
-                                    days,
-                                    days,
-                                )
-                                if (state.restartFor(unit.name) != null) {
-                                    stringResource(R.string.restarting_offline_for, offlineFor)
-                                } else {
-                                    offlineFor
-                                }
-                            },
-                            onUnitClick = onUnitClick,
-                        )
-                    }
-                    item(key = "reduced") {
-                        UnitListCard(
-                            title = stringResource(R.string.reduced_units) + " · ${reduced.size}",
-                            units = reduced,
-                            emptyText = stringResource(R.string.none_reduced),
-                            supporting = { unitSupportingText(it.status, it.reactor) },
-                            onUnitClick = onUnitClick,
-                        )
-                    }
-                    item(key = "changes") {
-                        val previous = units.firstNotNullOfOrNull { unit ->
-                            unit.history.getOrNull(unit.history.size - 2)?.date
+                CardGrid(
+                    minColumn = 340.dp,
+                    first = {
+                        item(key = "status", span = StaggeredGridItemSpan.FullLine) { FleetStatusCard(units) }
+                        item(key = "trend", span = StaggeredGridItemSpan.FullLine) { FleetTrendCard(units) }
+                    },
+                    second = {
+                        item(key = "offline") {
+                            UnitListCard(
+                                title = stringResource(R.string.offline_units) + " · ${offline.size}",
+                                units = offline,
+                                emptyText = stringResource(R.string.none_offline),
+                                supporting = { unit ->
+                                    val days = unit.streakDays
+                                    val offlineFor = pluralStringResource(
+                                        if (unit.streakCoversHistory) R.plurals.offline_for_at_least else R.plurals.offline_for,
+                                        days,
+                                        days,
+                                    )
+                                    if (state.restartFor(unit.name) != null) {
+                                        stringResource(R.string.restarting_offline_for, offlineFor)
+                                    } else {
+                                        offlineFor
+                                    }
+                                },
+                                onUnitClick = onUnitClick,
+                            )
                         }
-                        UnitListCard(
-                            title = stringResource(R.string.changes_title, previous?.formatMedium() ?: "—"),
-                            units = changed,
-                            emptyText = stringResource(R.string.no_changes),
-                            supporting = { unit ->
-                                stringResource(R.string.change_from_to, unit.power - unit.change, unit.power)
-                            },
-                            trailing = { ChangeIndicator(it.change) },
-                            onUnitClick = onUnitClick,
-                        )
-                    }
-                    state.restarts?.let { restarts ->
-                        item(key = "restarts") { RestartsCard(restarts.projects, onOpenRestarts) }
-                    }
-                    item(key = "regions") { RegionsCard(units) }
-                    item(key = "types") { TypesCard(units) }
-                }
+                        item(key = "reduced") {
+                            UnitListCard(
+                                title = stringResource(R.string.reduced_units) + " · ${reduced.size}",
+                                units = reduced,
+                                emptyText = stringResource(R.string.none_reduced),
+                                supporting = { unitSupportingText(it.status, it.reactor) },
+                                onUnitClick = onUnitClick,
+                            )
+                        }
+                        item(key = "changes") {
+                            val previous = units.firstNotNullOfOrNull { unit ->
+                                unit.history.getOrNull(unit.history.size - 2)?.date
+                            }
+                            UnitListCard(
+                                title = stringResource(R.string.changes_title, previous?.formatMedium() ?: "—"),
+                                units = changed,
+                                emptyText = stringResource(R.string.no_changes),
+                                supporting = { unit ->
+                                    stringResource(R.string.change_from_to, unit.power - unit.change, unit.power)
+                                },
+                                trailing = { ChangeIndicator(it.change) },
+                                onUnitClick = onUnitClick,
+                            )
+                        }
+                        state.restarts?.let { restarts ->
+                            item(key = "restarts") { RestartsCard(restarts.projects, onOpenRestarts) }
+                        }
+                        item(key = "regions") { RegionsCard(units) }
+                        item(key = "types") { TypesCard(units) }
+                    },
+                )
             }
         }
     }
@@ -217,7 +214,7 @@ private fun FleetStatusCard(units: List<ReactorUnit>) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(16.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(corner(8.dp))
                     .clearAndSetSemantics {},
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
             ) {
@@ -228,7 +225,7 @@ private fun FleetStatusCard(units: List<ReactorUnit>) {
                             Modifier
                                 .weight(count.toFloat())
                                 .fillMaxSize()
-                                .background(colors.statusColor(status)),
+                                .background(statusColor(status)),
                         )
                     }
                 }
@@ -240,7 +237,7 @@ private fun FleetStatusCard(units: List<ReactorUnit>) {
                             Modifier
                                 .size(10.dp)
                                 .clip(CircleShape)
-                                .background(colors.statusColor(status)),
+                                .background(statusColor(status)),
                         )
                         Text(
                             text = stringResource(R.string.filter_with_count, stringResource(status.labelRes()), counts.getValue(status)),
@@ -304,7 +301,7 @@ private fun UnitListCard(
                     trailingContent = trailing?.let { { it(unit) } },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(corner(12.dp))
                         .clickable { onUnitClick(unit.name) },
                 )
             }

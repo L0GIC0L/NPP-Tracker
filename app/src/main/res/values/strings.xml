@@ -5,6 +5,7 @@
     <!-- Navigation -->
     <string name="nav_units">Units</string>
     <string name="nav_overview">Overview</string>
+    <string name="nav_settings">Settings</string>
 
     <!-- Status -->
     <string name="status_full">Full power</string>

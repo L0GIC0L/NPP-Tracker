@@ -1,6 +1,7 @@
 package io.github.l0gic0l.npptracker.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,8 +10,10 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHost
@@ -24,7 +27,9 @@ import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaf
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,13 +39,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.l0gic0l.npptracker.R
 import io.github.l0gic0l.npptracker.data.NrcRepository
+import io.github.l0gic0l.npptracker.data.UiPrefs
+import io.github.l0gic0l.npptracker.ui.adaptive.Fold
+import io.github.l0gic0l.npptracker.ui.adaptive.LocalFold
+import io.github.l0gic0l.npptracker.ui.adaptive.rememberFold
+import io.github.l0gic0l.npptracker.ui.motion.AnimationSpeed
 import io.github.l0gic0l.npptracker.ui.overview.OverviewScreen
 import io.github.l0gic0l.npptracker.ui.restarts.RestartsScreen
+import io.github.l0gic0l.npptracker.ui.settings.SettingsScreen
+import io.github.l0gic0l.npptracker.ui.theme.LocalDark
+import io.github.l0gic0l.npptracker.ui.theme.NppTheme
 import io.github.l0gic0l.npptracker.ui.units.UnitsScreen
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -50,6 +65,30 @@ enum class AppDestination(@StringRes val label: Int, val icon: ImageVector, val 
     UNITS(R.string.nav_units, Icons.AutoMirrored.Outlined.List, Icons.AutoMirrored.Filled.List),
     OVERVIEW(R.string.nav_overview, Icons.Outlined.Dashboard, Icons.Filled.Dashboard),
     RESTARTS(R.string.nav_restarts, Icons.Outlined.RestartAlt, Icons.Filled.RestartAlt),
+    SETTINGS(R.string.nav_settings, Icons.Outlined.Settings, Icons.Filled.Settings),
+}
+
+/** The whole app in the look chosen in Settings. */
+@Composable
+fun NppApp(viewModel: NppViewModel = viewModel(), fold: Fold = rememberFold()) {
+    val prefs by viewModel.look.collectAsStateWithLifecycle()
+    SideEffect { AnimationSpeed.user = prefs.motionSpeed.factor }
+    NppTheme(prefs) {
+        SystemBarIcons()
+        CompositionLocalProvider(LocalFold provides fold) { AppShell(viewModel, prefs) }
+    }
+}
+
+/** Android picks the color of the icons in its bars by its own theme, which is not always the app's. */
+@Composable
+private fun SystemBarIcons() {
+    val view = LocalView.current
+    val dark = LocalDark.current
+    val activity = LocalActivity.current
+    LaunchedEffect(activity, dark) {
+        val window = activity?.window ?: return@LaunchedEffect
+        WindowCompat.getInsetsController(window, view).run { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark }
+    }
 }
 
 /**
@@ -58,10 +97,12 @@ enum class AppDestination(@StringRes val label: Int, val icon: ImageVector, val 
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
-fun NppApp(viewModel: NppViewModel = viewModel()) {
+private fun AppShell(viewModel: NppViewModel, prefs: UiPrefs) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var destination by rememberSaveable { mutableStateOf(AppDestination.UNITS) }
     var pendingUnit by rememberSaveable { mutableStateOf<String?>(null) }
+    /** The page of Settings that is open, if any. */
+    var settingsPage by rememberSaveable { mutableStateOf<String?>(null) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
     // Two panes from medium width up, so unfolded foldables and portrait tablets show the
     // list and the details together. The panes are kept clear of a separating hinge.
@@ -88,7 +129,11 @@ fun NppApp(viewModel: NppViewModel = viewModel()) {
                     val selected = item == destination
                     NavigationSuiteItem(
                         selected = selected,
-                        onClick = { destination = item },
+                        onClick = {
+                            // Settings, touched again, goes back to its list of pages.
+                            if (selected) settingsPage = null
+                            destination = item
+                        },
                         icon = { Icon(if (selected) item.selectedIcon else item.icon, contentDescription = null) },
                         label = { Text(stringResource(item.label)) },
                     )
@@ -125,6 +170,13 @@ fun NppApp(viewModel: NppViewModel = viewModel()) {
                         destination = AppDestination.UNITS
                     },
                     onRefresh = viewModel::refresh,
+                )
+                AppDestination.SETTINGS -> SettingsScreen(
+                    prefs = prefs,
+                    change = viewModel::changeLook,
+                    open = settingsPage,
+                    onOpen = { settingsPage = it },
+                    onAbout = { showAbout = true },
                 )
             }
         }

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Check
@@ -63,6 +62,7 @@ import io.github.l0gic0l.npptracker.ui.screens.AppTopBar
 import io.github.l0gic0l.npptracker.ui.screens.LoadingOrError
 import io.github.l0gic0l.npptracker.ui.screens.RefreshableContent
 import io.github.l0gic0l.npptracker.ui.screens.reportSubtitle
+import io.github.l0gic0l.npptracker.ui.theme.corner
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -268,7 +268,7 @@ fun UnitRow(
         ),
         modifier = modifier
             .padding(horizontal = 8.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(corner(16.dp))
             .clickable(onClick = onClick),
     )
 }
