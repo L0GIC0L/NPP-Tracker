@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.l0gic0l.npptracker"
         minSdk = 26
         targetSdk = 36
-        // CI builds count up so each new APK installs over the previous one.
-        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+        // Raise both for each release. Builds up to 3 took the code from the CI run number.
+        versionCode = 100
         versionName = "1.0"
     }
 
