@@ -7,24 +7,28 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -34,6 +38,9 @@ import io.github.l0gic0l.npptracker.ui.NppUiState
 import io.github.l0gic0l.npptracker.ui.adaptive.HingeSplit
 import io.github.l0gic0l.npptracker.ui.adaptive.currentFold
 import io.github.l0gic0l.npptracker.ui.components.formatMedium
+import io.github.l0gic0l.npptracker.ui.components.roomForLargeTitle
+import io.github.l0gic0l.npptracker.ui.expressive.Badge
+import io.github.l0gic0l.npptracker.ui.expressive.ShapeBadge
 import java.time.LocalDate
 
 /** "NRC report · Oct 26, 2026", the subtitle used under screen titles. */
@@ -41,8 +48,14 @@ import java.time.LocalDate
 fun reportSubtitle(reportDate: LocalDate?): String? =
     reportDate?.let { stringResource(R.string.report_date, it.formatMedium()) }
 
-/** A top app bar showing a title with a smaller subtitle (usually the report date) underneath. */
+/** How [AppTopBar] moves with the page: a large title shrinks into the bar, and a small one stays. */
 @OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun appBarBehavior(): TopAppBarScrollBehavior =
+    if (roomForLargeTitle()) TopAppBarDefaults.exitUntilCollapsedScrollBehavior() else TopAppBarDefaults.pinnedScrollBehavior()
+
+/** A top app bar showing a title with a smaller subtitle (usually the report date) underneath. Use it with [appBarBehavior]. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppTopBar(
     title: String,
@@ -51,10 +64,20 @@ fun AppTopBar(
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    if (roomForLargeTitle()) {
+        MediumFlexibleTopAppBar(
+            title = { Text(title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            subtitle = subtitle?.let { { Text(it) } },
+            navigationIcon = navigationIcon,
+            actions = actions,
+            scrollBehavior = scrollBehavior,
+        )
+        return
+    }
     TopAppBar(
         title = {
             Column {
-                Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (subtitle != null) {
                     Text(
                         text = subtitle,
@@ -71,6 +94,7 @@ fun AppTopBar(
 }
 
 /** Shows [content] once there is data, otherwise a progress indicator or an error with a retry button. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LoadingOrError(
     state: NppUiState,
@@ -81,7 +105,7 @@ fun LoadingOrError(
     when {
         state.units.isNotEmpty() -> content()
         state.isLoading || state.isRefreshing -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
+            LoadingIndicator(Modifier.size(56.dp))
         }
         else -> Column(
             modifier = modifier
@@ -90,7 +114,7 @@ fun LoadingOrError(
             verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Icon(Icons.Default.CloudOff, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            ShapeBadge(Icons.Default.CloudOff, Badge.PUFFY, MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer, size = 88.dp)
             Text(stringResource(R.string.load_failed_title), style = MaterialTheme.typography.titleLarge)
             Text(
                 text = stringResource(R.string.load_failed_body, state.errorMessage.orEmpty()),

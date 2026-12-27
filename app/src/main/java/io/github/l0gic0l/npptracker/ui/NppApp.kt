@@ -34,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,6 +52,7 @@ import io.github.l0gic0l.npptracker.ui.adaptive.Fold
 import io.github.l0gic0l.npptracker.ui.adaptive.LocalFold
 import io.github.l0gic0l.npptracker.ui.adaptive.rememberFold
 import io.github.l0gic0l.npptracker.ui.motion.AnimationSpeed
+import io.github.l0gic0l.npptracker.ui.motion.FadeThrough
 import io.github.l0gic0l.npptracker.ui.overview.OverviewScreen
 import io.github.l0gic0l.npptracker.ui.restarts.RestartsScreen
 import io.github.l0gic0l.npptracker.ui.settings.SettingsScreen
@@ -109,6 +111,7 @@ private fun AppShell(viewModel: NppViewModel, prefs: UiPrefs) {
     val navigator = rememberListDetailPaneScaffoldNavigator<String>(
         scaffoldDirective = calculatePaneScaffoldDirectiveWithTwoPanesOnMediumWidth(currentWindowAdaptiveInfoV2()),
     )
+    val kept = rememberSaveableStateHolder()
     val snackbarHostState = remember { SnackbarHostState() }
 
     // Refresh failures are shown as a snackbar when there is still data on screen.
@@ -140,7 +143,8 @@ private fun AppShell(viewModel: NppViewModel, prefs: UiPrefs) {
                 }
             },
         ) {
-            when (destination) {
+            // Each screen keeps its place while another one is shown.
+            FadeThrough(destination) { shown -> kept.SaveableStateProvider(shown.name) { when (shown) {
                 AppDestination.UNITS -> UnitsScreen(
                     state = state,
                     navigator = navigator,
@@ -178,7 +182,7 @@ private fun AppShell(viewModel: NppViewModel, prefs: UiPrefs) {
                     onOpen = { settingsPage = it },
                     onAbout = { showAbout = true },
                 )
-            }
+            } } }
         }
         SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
     }
