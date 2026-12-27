@@ -7,10 +7,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +23,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -35,6 +32,9 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import io.github.l0gic0l.npptracker.R
+import io.github.l0gic0l.npptracker.ui.expressive.ConnectedChoice
+import io.github.l0gic0l.npptracker.ui.motion.DRAWING
+import io.github.l0gic0l.npptracker.ui.motion.entrance
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
@@ -49,17 +49,7 @@ enum class ChartRange(val days: Long, @StringRes val label: Int) {
 
 @Composable
 fun RangeSelector(selected: ChartRange, onSelect: (ChartRange) -> Unit, modifier: Modifier = Modifier) {
-    SingleChoiceSegmentedButtonRow(modifier) {
-        ChartRange.entries.forEachIndexed { index, range ->
-            SegmentedButton(
-                selected = range == selected,
-                onClick = { onSelect(range) },
-                shape = SegmentedButtonDefaults.itemShape(index, ChartRange.entries.size),
-                icon = {},
-                label = { Text(stringResource(range.label)) },
-            )
-        }
-    }
+    ConnectedChoice(ChartRange.entries.map { stringResource(it.label) }, selected.ordinal, modifier) { onSelect(ChartRange.entries[it]) }
 }
 
 /**
@@ -79,7 +69,9 @@ fun PowerChart(
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val tooltipColor = MaterialTheme.colorScheme.inverseSurface
     val markerColor = MaterialTheme.colorScheme.onSurface
-    val holeColor = MaterialTheme.colorScheme.surfaceContainerHighest
+    val holeColor = MaterialTheme.colorScheme.surfaceContainer
+    // The line draws itself, once for each stretch of time.
+    val drawn by entrance(DRAWING, "${points.first().date} ${points.last().date}")
     var selected by remember(points) { mutableStateOf<Int?>(null) }
 
     val start = points.first().date
@@ -170,8 +162,10 @@ fun PowerChart(
             lineTo(xOf(points.first().date), bottom)
             close()
         }
-        drawPath(fill, Brush.verticalGradient(listOf(lineColor.copy(alpha = 0.28f), lineColor.copy(alpha = 0.02f)), top, bottom))
-        drawPath(line, lineColor, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        clipRect(right = left + chartWidth * drawn + 2.dp.toPx()) {
+            drawPath(fill, Brush.verticalGradient(listOf(lineColor.copy(alpha = 0.28f), lineColor.copy(alpha = 0.02f)), top, bottom))
+            drawPath(line, lineColor, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
 
         // Selected day: a marker and a label at the top of the chart.
         selected?.let { index ->

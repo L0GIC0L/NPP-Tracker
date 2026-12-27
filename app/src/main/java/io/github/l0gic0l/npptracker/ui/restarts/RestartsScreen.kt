@@ -1,5 +1,6 @@
 package io.github.l0gic0l.npptracker.ui.restarts
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -20,26 +22,29 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
-import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.staggeredgrid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,6 +54,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import io.github.l0gic0l.npptracker.R
@@ -57,6 +63,7 @@ import io.github.l0gic0l.npptracker.data.ReactorUnit
 import io.github.l0gic0l.npptracker.data.RestartProject
 import io.github.l0gic0l.npptracker.data.RestartStage
 import io.github.l0gic0l.npptracker.ui.NppUiState
+import io.github.l0gic0l.npptracker.ui.components.HeroCard
 import io.github.l0gic0l.npptracker.ui.components.LabeledValue
 import io.github.l0gic0l.npptracker.ui.components.PowerRing
 import io.github.l0gic0l.npptracker.ui.components.StageProgress
@@ -64,13 +71,16 @@ import io.github.l0gic0l.npptracker.ui.components.formatMedium
 import io.github.l0gic0l.npptracker.ui.components.formatNumber
 import io.github.l0gic0l.npptracker.ui.components.formatPartialDate
 import io.github.l0gic0l.npptracker.ui.components.labelRes
+import io.github.l0gic0l.npptracker.ui.expressive.arriving
+import io.github.l0gic0l.npptracker.ui.motion.decorativeMotion
 import io.github.l0gic0l.npptracker.ui.screens.AppTopBar
 import io.github.l0gic0l.npptracker.ui.screens.CardGrid
 import io.github.l0gic0l.npptracker.ui.screens.RefreshableContent
+import io.github.l0gic0l.npptracker.ui.screens.appBarBehavior
 import io.github.l0gic0l.npptracker.ui.theme.corner
 
 /** Shut-down plants that are being returned to service, with each project's progress. */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun RestartsScreen(
     state: NppUiState,
@@ -78,7 +88,7 @@ fun RestartsScreen(
     onRefresh: () -> Unit,
 ) {
     val data = state.restarts
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val scrollBehavior = appBarBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
@@ -95,21 +105,22 @@ fun RestartsScreen(
         },
     ) { padding ->
         if (data == null) {
-            Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) { LoadingIndicator(Modifier.size(56.dp)) }
             return@Scaffold
         }
         RefreshableContent(state.isRefreshing, onRefresh, Modifier.padding(padding)) {
             CardGrid(
                 minColumn = 360.dp,
                 first = {
-                    item(key = "summary", span = StaggeredGridItemSpan.FullLine) { RestartSummaryCard(data.projects) }
+                    item(key = "summary", span = StaggeredGridItemSpan.FullLine) { RestartSummaryCard(data.projects, Modifier.arriving(0)) }
                 },
                 second = {
-                    items(data.projects, key = { it.id }) { project ->
+                    itemsIndexed(data.projects, key = { _, project -> project.id }) { i, project ->
                         RestartCard(
                             project = project,
                             unit = project.nrcUnit?.let { state.unit(it) },
                             onUnitClick = onUnitClick,
+                            modifier = Modifier.arriving(i + 1),
                         )
                     }
                     item(key = "disclaimer", span = StaggeredGridItemSpan.FullLine) {
@@ -127,44 +138,40 @@ fun RestartsScreen(
 }
 
 @Composable
-private fun RestartSummaryCard(projects: List<RestartProject>) {
+private fun RestartSummaryCard(projects: List<RestartProject>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val capacity = projects.sumOf { it.capacityMwe ?: 0 }
     val generating = projects.count { it.stage == RestartStage.OPERATING }
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = colors.primaryContainer, contentColor = colors.onPrimaryContainer),
-    ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                text = pluralStringResource(R.plurals.restarts_count, projects.size, projects.size),
-                style = MaterialTheme.typography.titleLarge,
-            )
-            Text(
-                text = stringResource(
-                    R.string.restarts_capacity,
-                    formatNumber(capacity),
-                    if (generating == 0) {
-                        stringResource(R.string.restarts_none_generating)
-                    } else {
-                        stringResource(R.string.restarts_generating, generating)
-                    },
-                ),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Text(text = stringResource(R.string.restarts_explainer), style = MaterialTheme.typography.bodyMedium)
-        }
+    HeroCard(colors.primaryContainer, colors.onPrimaryContainer, modifier, spacing = 8.dp) {
+        Text(
+            text = pluralStringResource(R.plurals.restarts_count, projects.size, projects.size),
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            text = stringResource(
+                R.string.restarts_capacity,
+                formatNumber(capacity),
+                if (generating == 0) {
+                    stringResource(R.string.restarts_none_generating)
+                } else {
+                    stringResource(R.string.restarts_generating, generating)
+                },
+            ),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        Text(text = stringResource(R.string.restarts_explainer), style = MaterialTheme.typography.bodyMedium)
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun RestartCard(project: RestartProject, unit: ReactorUnit?, onUnitClick: (String) -> Unit) {
+fun RestartCard(project: RestartProject, unit: ReactorUnit?, onUnitClick: (String) -> Unit, modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Surface(modifier.fillMaxWidth(), shape = corner(28.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column {
-                Text(project.name, style = MaterialTheme.typography.titleLarge)
+                Text(project.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 project.formerName?.let {
                     Text(
                         text = stringResource(R.string.formerly, it),
@@ -208,7 +215,17 @@ fun RestartCard(project: RestartProject, unit: ReactorUnit?, onUnitClick: (Strin
             }
 
             Text(stringResource(R.string.restart_timeline), style = MaterialTheme.typography.titleMedium)
-            Timeline(project.milestones)
+            // What is behind the project fills a page, so only the latest of it shows until asked for.
+            var whole by rememberSaveable(project.id) { mutableStateOf(false) }
+            val past = (project.milestones.indexOfLast { it.done } - 1).coerceAtLeast(0)
+            Column(if (decorativeMotion()) Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()) else Modifier) {
+                if (past > 1) {
+                    TextButton(onClick = { whole = !whole }, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                        Text(if (whole) stringResource(R.string.show_fewer) else stringResource(R.string.show_earlier, past))
+                    }
+                }
+                Timeline(if (whole || past <= 1) project.milestones else project.milestones.drop(past))
+            }
 
             if (project.sources.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -248,7 +265,7 @@ fun RestartCard(project: RestartProject, unit: ReactorUnit?, onUnitClick: (Strin
 @Composable
 private fun LiveStatus(unit: ReactorUnit, onUnitClick: (String) -> Unit) {
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
         shape = corner(16.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {

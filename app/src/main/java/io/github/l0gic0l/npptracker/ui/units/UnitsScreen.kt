@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import io.github.l0gic0l.npptracker.ui.NppUiState
 import io.github.l0gic0l.npptracker.ui.UnitFilter
 import io.github.l0gic0l.npptracker.ui.UnitSort
+import io.github.l0gic0l.npptracker.ui.motion.FadeThrough
 import kotlinx.coroutines.launch
 
 /**
@@ -70,25 +71,27 @@ fun UnitsScreen(
         },
         detailPane = {
             AnimatedPane {
-                val unit = state.unit(navigator.currentDestination?.contentKey)
-                if (unit == null) {
-                    NoUnitSelected()
-                } else {
-                    key(unit.name) {
-                        UnitDetailPane(
-                            unit = unit,
-                            siteUnits = remember(state.units, unit) {
-                                state.units.filter { it.siteKey != null && it.siteKey == unit.siteKey && it.name != unit.name }
-                            },
-                            reportDate = state.reportDate,
-                            starred = unit.name in state.starred,
-                            showBack = navigator.scaffoldValue[ListDetailPaneScaffoldRole.List] == PaneAdaptedValue.Hidden,
-                            restart = state.restartFor(unit.name),
-                            onBack = { scope.launch { navigator.navigateBack() } },
-                            onToggleStar = { onToggleStar(unit.name) },
-                            onUnitClick = showUnit,
-                            onOpenRestarts = onOpenRestarts,
-                        )
+                FadeThrough(navigator.currentDestination?.contentKey) { shown ->
+                    val unit = state.unit(shown)
+                    if (unit == null) {
+                        NoUnitSelected()
+                    } else {
+                        key(unit.name) {
+                            UnitDetailPane(
+                                unit = unit,
+                                siteUnits = remember(state.units, unit) {
+                                    state.units.filter { it.siteKey != null && it.siteKey == unit.siteKey && it.name != unit.name }
+                                },
+                                reportDate = state.reportDate,
+                                starred = unit.name in state.starred,
+                                showBack = navigator.scaffoldValue[ListDetailPaneScaffoldRole.List] == PaneAdaptedValue.Hidden,
+                                restart = state.restartFor(unit.name),
+                                onBack = { scope.launch { navigator.navigateBack() } },
+                                onToggleStar = { onToggleStar(unit.name) },
+                                onUnitClick = showUnit,
+                                onOpenRestarts = onOpenRestarts,
+                            )
+                        }
                     }
                 }
             }

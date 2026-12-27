@@ -1,0 +1,1 @@
+Clearer screens and more motion. The power rings and charts draw themselves, the overview shows the first units of each group with the rest one tap away, a unit opens with its status up front, and long restart timelines start with the latest events.

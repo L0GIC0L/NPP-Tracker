@@ -4,10 +4,12 @@ import android.app.Application
 import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -15,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
@@ -86,10 +89,36 @@ class AppTest {
         open()
         go("Overview")
         val name = model.state.value.units.first { it.power == 0 }.name
-        compose.onAllNodesWithText(name).onFirst().performScrollTo().performClick()
+        compose.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText(name))
+        compose.onAllNodesWithText(name).onFirst().performClick()
         compose.waitForIdle()
         compose.onNodeWithText("Power history").assertExists()
         picture("light-unit")
+    }
+
+    @Test
+    fun aLongListShowsAllOfItOnceAsked() {
+        open()
+        go("Overview")
+        val offline = model.state.value.units.filter { it.power == 0 }.sortedByDescending { it.streakDays }
+        val page = compose.onAllNodes(hasScrollAction()).onFirst()
+        page.performScrollToNode(hasText("Show all ${offline.size}"))
+        compose.onAllNodesWithText(offline.last().name).assertCountEquals(0)
+        go("Show all ${offline.size}")
+        page.performScrollToNode(hasText(offline.last().name))
+        compose.onAllNodesWithText(offline.last().name).onFirst().assertExists()
+        // The overview keeps its place while another screen is shown.
+        go("Restarts")
+        go("Overview")
+        compose.onAllNodesWithText(offline.last().name).onFirst().assertExists()
+    }
+
+    @Test
+    fun withReducedMotionEverythingIsThereAtOnce() {
+        compose.mainClock.autoAdvance = false
+        open(UiPrefs(theme = ThemeMode.LIGHT, dynamicColor = false, reduceMotion = true))
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithText("Arkansas Nuclear 1").assertIsDisplayed()
     }
 
     @Test

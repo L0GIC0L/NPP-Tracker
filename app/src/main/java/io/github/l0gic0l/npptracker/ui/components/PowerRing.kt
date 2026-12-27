@@ -1,5 +1,6 @@
 package io.github.l0gic0l.npptracker.ui.components
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +13,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -34,7 +36,10 @@ fun PowerRing(
     size: Dp = 48.dp,
     strokeWidth: Dp = 4.dp,
     textStyle: TextStyle = MaterialTheme.typography.labelLarge,
+    /** How much of the ring is there, while it fills. */
+    filled: () -> Float = { 1f },
 ) {
+    val level by animateFloatAsState(power.coerceIn(0, 100) / 100f, MaterialTheme.motionScheme.slowSpatialSpec(), label = "power")
     val description = stringResource(R.string.power_percent, power)
     val color = statusColor(status)
     Box(
@@ -44,11 +49,11 @@ fun PowerRing(
         contentAlignment = Alignment.Center,
     ) {
         CircularProgressIndicator(
-            progress = { power.coerceIn(0, 100) / 100f },
+            progress = { (level * filled()).coerceIn(0f, 1f) },
             modifier = Modifier.fillMaxSize(),
             color = color,
-            // Tinted track so an empty (offline) ring still shows on any background.
-            trackColor = color.copy(alpha = 0.24f),
+            // Tinted track and stronger when empty, so that an offline unit stands out.
+            trackColor = color.copy(alpha = if (power <= 0) 0.6f else 0.24f),
             strokeWidth = strokeWidth,
             gapSize = 0.dp,
         )

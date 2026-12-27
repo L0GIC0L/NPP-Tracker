@@ -1,17 +1,20 @@
 package io.github.l0gic0l.npptracker.ui.units
 
-import androidx.compose.foundation.clickable
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
@@ -28,23 +31,18 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -56,13 +54,15 @@ import io.github.l0gic0l.npptracker.ui.NppUiState
 import io.github.l0gic0l.npptracker.ui.UnitFilter
 import io.github.l0gic0l.npptracker.ui.UnitSort
 import io.github.l0gic0l.npptracker.ui.components.ChangeIndicator
-import io.github.l0gic0l.npptracker.ui.components.PowerRing
+import io.github.l0gic0l.npptracker.ui.components.UnitLine
 import io.github.l0gic0l.npptracker.ui.components.unitSupportingText
+import io.github.l0gic0l.npptracker.ui.expressive.arriving
+import io.github.l0gic0l.npptracker.ui.expressive.pressedStackShape
 import io.github.l0gic0l.npptracker.ui.screens.AppTopBar
 import io.github.l0gic0l.npptracker.ui.screens.LoadingOrError
 import io.github.l0gic0l.npptracker.ui.screens.RefreshableContent
+import io.github.l0gic0l.npptracker.ui.screens.appBarBehavior
 import io.github.l0gic0l.npptracker.ui.screens.reportSubtitle
-import io.github.l0gic0l.npptracker.ui.theme.corner
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,7 +75,7 @@ fun UnitListPane(
     onFilterChange: (UnitFilter) -> Unit,
     onSortChange: (UnitSort) -> Unit,
 ) {
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val scrollBehavior = appBarBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
@@ -100,17 +100,21 @@ fun UnitListPane(
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     item(key = "search") { UnitSearchField(state.query, onQueryChange) }
                     item(key = "filters") { FilterRow(state, onFilterChange) }
-                    items(visible, key = { it.name }) { unit ->
+                    itemsIndexed(visible, key = { _, unit -> unit.name }) { i, unit ->
                         UnitRow(
                             unit = unit,
+                            index = i,
+                            count = visible.size,
                             restarting = state.restartFor(unit.name) != null,
                             starred = unit.name in state.starred,
                             selected = unit.name == selectedName,
                             onClick = { onUnitClick(unit.name) },
-                            modifier = Modifier.animateItem(),
+                            // Only the first screenful rises, so that a scroll never meets blank rows.
+                            modifier = Modifier.animateItem().then(if (i < 10) Modifier.arriving(i) else Modifier),
                         )
                     }
                     if (visible.isEmpty()) {
@@ -141,7 +145,7 @@ private fun UnitSearchField(query: String, onQueryChange: (String) -> Unit) {
                 onSearch = { keyboard?.hide() },
                 expanded = false,
                 onExpandedChange = {},
-                placeholder = { Text(stringResource(R.string.search_units)) },
+                placeholder = { Text(stringResource(R.string.search_units), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
@@ -166,7 +170,8 @@ private fun FilterRow(state: NppUiState, onFilterChange: (UnitFilter) -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 16.dp)
+            .padding(bottom = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         for (filter in UnitFilter.entries) {
@@ -238,37 +243,39 @@ private fun SortMenu(sort: UnitSort, onSortChange: (UnitSort) -> Unit) {
 @Composable
 fun UnitRow(
     unit: ReactorUnit,
+    index: Int,
+    count: Int,
     restarting: Boolean,
     starred: Boolean,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ListItem(
-        headlineContent = { Text(unit.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        supportingContent = {
-            Text(unitSupportingText(unit.status, unit.reactor, restarting), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        },
-        leadingContent = { PowerRing(unit.power, unit.status) },
-        trailingContent = {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChangeIndicator(unit.change)
-                if (starred) {
-                    Icon(
-                        Icons.Default.Star,
-                        contentDescription = stringResource(R.string.starred),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
+    val scheme = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val container by animateColorAsState(if (selected) scheme.secondaryContainer else scheme.surfaceContainer, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "row")
+    Surface(
+        onClick = onClick,
+        interactionSource = interaction,
+        shape = pressedStackShape(index, count, pressed),
+        color = container,
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp),
+    ) {
+        UnitLine(
+            unit, unitSupportingText(unit.status, unit.reactor, restarting),
+            Modifier.heightIn(min = 72.dp).padding(horizontal = 14.dp, vertical = 10.dp),
+            ring = 48.dp,
+        ) {
+            ChangeIndicator(unit.change)
+            if (starred) {
+                Icon(
+                    Icons.Default.Star,
+                    contentDescription = stringResource(R.string.starred),
+                    tint = scheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
             }
-        },
-        colors = ListItemDefaults.colors(
-            containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-        ),
-        modifier = modifier
-            .padding(horizontal = 8.dp)
-            .clip(corner(16.dp))
-            .clickable(onClick = onClick),
-    )
+        }
+    }
 }
