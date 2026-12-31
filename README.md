@@ -32,6 +32,7 @@ An Android app that tracks the daily status of every commercial nuclear power re
   - a dated timeline of milestones, plus the target date, capacity, design, power buyer and federal financing
   - links to the sources and the NRC page
   - for a restart that already appears in the NRC daily report (Palisades), its live status and a link to its unit page; that unit is marked "Restarting" in the lists
+- **Widget**: how many units are generating, and the power of your starred units, on the home screen
 - **Alerts**, once switched on in Settings: a notification when a starred unit, or any unit, goes offline, comes back or changes by 20 points or more
 - **Settings for the look**, with a search and live previews:
   - light, dark or pure black; colors from the wallpaper (Android 12 and later), or eleven accents and any hue of your own

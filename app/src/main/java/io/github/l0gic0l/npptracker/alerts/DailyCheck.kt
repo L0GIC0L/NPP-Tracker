@@ -14,19 +14,26 @@ import io.github.l0gic0l.npptracker.data.PowerReport
 import io.github.l0gic0l.npptracker.data.ReactorUnit
 import io.github.l0gic0l.npptracker.data.UnitAlert
 import io.github.l0gic0l.npptracker.data.alertsFor
+import io.github.l0gic0l.npptracker.widget.FleetWidget
 import java.io.IOException
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 
-/** Looks for a new report while the app is closed, and tells what happened to the units that are followed. */
+/** Looks for a new report while the app is closed, tells what happened to the units that are followed, and draws the widget again. */
 class DailyCheck(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val store = AlertStore(applicationContext.getSharedPreferences(AlertStore.FILE, Context.MODE_PRIVATE))
         val repository = NrcRepository(applicationContext)
         return try {
-            check(store, repository.loadCachedReport(), LocalDate.now(NRC_TIME), repository::downloadReport, Notifier(applicationContext))
+            val today = LocalDate.now(NRC_TIME)
+            check(store, repository.loadCachedReport(), today, repository::downloadReport, Notifier(applicationContext))
+            if (FleetWidget.placed(applicationContext)) {
+                val cached = repository.loadCachedReport()
+                if (cached == null || cached.latest < today) repository.downloadReport()
+                FleetWidget.refresh(applicationContext)
+            }
             Result.success()
         } catch (e: CancellationException) {
             throw e
@@ -40,9 +47,11 @@ class DailyCheck(context: Context, params: WorkerParameters) : CoroutineWorker(c
         private const val TRIES = 2
         private val NRC_TIME: ZoneId = ZoneId.of("America/New_York")
 
-        fun set(context: Context, on: Boolean) {
+        /** Starts looking if alerts are on or there is a widget, and stops if neither. */
+        fun sync(context: Context) {
             val work = WorkManager.getInstance(context)
-            if (!on) {
+            val store = AlertStore(context.getSharedPreferences(AlertStore.FILE, Context.MODE_PRIVATE))
+            if (!store.prefs.on && !FleetWidget.placed(context)) {
                 work.cancelUniqueWork(NAME)
                 return
             }

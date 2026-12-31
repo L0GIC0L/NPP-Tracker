@@ -5,12 +5,11 @@ Power levels come from the NRC's public daily report and nowhere else.
 
 ## Next
 
-1. **Home screen widget.** How much of the fleet is generating, and how your starred units are doing.
+1. **Rankings:** the longest runs, the most days at full power, and the fleets of each operator.
+2. **Compare two units** on one chart.
 
 ## Later
 
-- **Rankings:** the longest runs, the most days at full power, and the fleets of each operator.
-- **Compare two units** on one chart.
 - **License timeline:** which licenses run out when.
 - **Share** a unit's chart as a picture, or its history as a CSV file.
 - **Why a unit is offline,** from the NRC's event notifications, where a report names the unit.
@@ -23,6 +22,7 @@ Power levels come from the NRC's public daily report and nowhere else.
 
 ## Done
 
+- 1.5: home screen widget with the fleet and your starred units.
 - 1.4: a map of the fleet by state.
 - 1.3: alerts for starred units, and days older than a year are kept.
 - 1.2: clearer screens and more motion.

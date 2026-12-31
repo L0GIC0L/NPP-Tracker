@@ -18,6 +18,7 @@ import io.github.l0gic0l.npptracker.data.RestartData
 import io.github.l0gic0l.npptracker.data.RestartProject
 import io.github.l0gic0l.npptracker.data.RestartRepository
 import io.github.l0gic0l.npptracker.data.UiPrefs
+import io.github.l0gic0l.npptracker.widget.FleetWidget
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -120,7 +121,7 @@ class NppViewModel(application: Application) : AndroidViewModel(application) {
         // What is already on screen is not news.
         if (now.on && !before.on) alertStore.told = _state.value.reportDate
         alertStore.prefs = now
-        if (now.on != before.on) DailyCheck.set(getApplication(), now.on)
+        if (now.on != before.on) DailyCheck.sync(getApplication())
     }
 
     private val _asked = MutableStateFlow<String?>(null)
@@ -192,6 +193,7 @@ class NppViewModel(application: Application) : AndroidViewModel(application) {
             prefs.edit { putStringSet(AlertStore.STARRED, starred) }
             it.copy(starred = starred)
         }
+        refreshWidget()
     }
 
     private fun show(report: PowerReport) {
@@ -208,6 +210,11 @@ class NppViewModel(application: Application) : AndroidViewModel(application) {
                 errorMessage = null,
             )
         }
+        refreshWidget()
+    }
+
+    private fun refreshWidget() {
+        viewModelScope.launch { FleetWidget.refresh(getApplication()) }
     }
 
     private companion object {
