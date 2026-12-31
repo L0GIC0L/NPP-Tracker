@@ -66,9 +66,9 @@ import io.github.l0gic0l.npptracker.ui.components.ChartRange
 import io.github.l0gic0l.npptracker.ui.components.FewFirst
 import io.github.l0gic0l.npptracker.ui.components.HeroCard
 import io.github.l0gic0l.npptracker.ui.components.PowerChart
-import io.github.l0gic0l.npptracker.ui.components.UnitLine
 import io.github.l0gic0l.npptracker.ui.components.RangeSelector
 import io.github.l0gic0l.npptracker.ui.components.SectionCard
+import io.github.l0gic0l.npptracker.ui.components.UnitLine
 import io.github.l0gic0l.npptracker.ui.components.formatMedium
 import io.github.l0gic0l.npptracker.ui.components.formatNumber
 import io.github.l0gic0l.npptracker.ui.components.labelRes
@@ -85,6 +85,7 @@ import io.github.l0gic0l.npptracker.ui.screens.appBarBehavior
 import io.github.l0gic0l.npptracker.ui.screens.reportSubtitle
 import io.github.l0gic0l.npptracker.ui.theme.corner
 import io.github.l0gic0l.npptracker.ui.theme.statusColor
+import java.time.LocalDate
 
 /** Fleet-wide dashboard. Cards flow into as many columns as the window has room for. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -187,6 +188,7 @@ fun OverviewScreen(
                             )
                         }
                         item(key = "rankings") { RankingsCard(units, onUnitClick) }
+                        item(key = "licenses") { LicensesCard(units, state.reportDate ?: LocalDate.now(), onUnitClick) }
                         state.restarts?.let { restarts ->
                             item(key = "restarts") { RestartsCard(restarts.projects, onOpenRestarts) }
                         }
