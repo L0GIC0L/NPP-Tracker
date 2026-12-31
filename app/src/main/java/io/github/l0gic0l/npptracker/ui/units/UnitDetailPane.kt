@@ -251,7 +251,7 @@ private fun HistoryCard(unit: ReactorUnit, reportDate: LocalDate?, modifier: Mod
     val average = averagePower(days) ?: 0.0
     val averageText = stringResource(R.string.power_percent, average.toInt())
     SectionCard(stringResource(R.string.power_history), Icons.AutoMirrored.Outlined.ShowChart, modifier) {
-        RangeSelector(range, { range = it }, Modifier.fillMaxWidth())
+        RangeSelector(range, { range = it }, Modifier.fillMaxWidth(), unit.history.first().date, end)
         PowerChart(
             points = remember(days) { days.map { ChartPoint(it.date, it.power.toFloat()) } },
             contentDescription = stringResource(

@@ -276,7 +276,7 @@ private fun FleetTrendCard(units: List<ReactorUnit>, modifier: Modifier) {
     val average = days.map { it.weightedPower }.average()
     val averageText = stringResource(R.string.power_percent_decimal, average)
     SectionCard(stringResource(R.string.fleet_trend), Icons.AutoMirrored.Outlined.ShowChart, modifier) {
-        RangeSelector(range, { range = it }, Modifier.fillMaxWidth())
+        RangeSelector(range, { range = it }, Modifier.fillMaxWidth(), history.first().date, end)
         PowerChart(
             points = remember(days) { days.map { ChartPoint(it.date, it.weightedPower.toFloat()) } },
             contentDescription = stringResource(

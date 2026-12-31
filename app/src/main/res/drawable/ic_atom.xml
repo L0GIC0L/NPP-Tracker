@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher icon's atom, for the status bar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="56"
+    android:viewportHeight="56">
+    <group android:pivotX="28" android:pivotY="28">
+        <path android:pathData="M4,28a24,9 0,1 0,48 0a24,9 0,1 0,-48 0" android:strokeWidth="4" android:strokeColor="#FFFFFF" />
+    </group>
+    <group android:pivotX="28" android:pivotY="28" android:rotation="60">
+        <path android:pathData="M4,28a24,9 0,1 0,48 0a24,9 0,1 0,-48 0" android:strokeWidth="4" android:strokeColor="#FFFFFF" />
+    </group>
+    <group android:pivotX="28" android:pivotY="28" android:rotation="120">
+        <path android:pathData="M4,28a24,9 0,1 0,48 0a24,9 0,1 0,-48 0" android:strokeWidth="4" android:strokeColor="#FFFFFF" />
+    </group>
+    <path android:fillColor="#FFFFFF" android:pathData="M23,28a5,5 0,1 0,10 0a5,5 0,1 0,-10 0" />
+</vector>

@@ -22,8 +22,11 @@ import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.work.Configuration
+import androidx.work.WorkManager
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import io.github.l0gic0l.npptracker.data.AccentColor
+import io.github.l0gic0l.npptracker.data.AlertPrefs
 import io.github.l0gic0l.npptracker.data.Corners
 import io.github.l0gic0l.npptracker.data.PaletteStyle
 import io.github.l0gic0l.npptracker.data.ThemeMode
@@ -48,8 +51,8 @@ class AppTest {
 
     private lateinit var model: NppViewModel
 
-    private fun open(prefs: UiPrefs = UiPrefs(theme = ThemeMode.LIGHT, dynamicColor = false), fold: Fold = Fold()) {
-        writeSampleReport(compose.activity.application)
+    private fun open(prefs: UiPrefs = UiPrefs(theme = ThemeMode.LIGHT, dynamicColor = false), fold: Fold = Fold(), earlier: Int = 0) {
+        writeSampleReport(compose.activity.application, earlier)
         // A factory of its own: the usual one keeps the Application of the first test for all of them.
         model = ViewModelProvider(compose.activity, viewModelFactory { initializer { NppViewModel(compose.activity.application) } })[NppViewModel::class.java]
         model.changeLook { prefs }
@@ -183,6 +186,41 @@ class AppTest {
         compose.onNodeWithText("Search settings").assertIsDisplayed()
         back()
         compose.onNodeWithText("Search units, states, operators").assertIsDisplayed()
+    }
+
+    @Test
+    fun alertsAreSwitchedOnAndKept() {
+        // On a phone it starts by itself.
+        if (!WorkManager.isInitialized()) WorkManager.initialize(compose.activity.application, Configuration.Builder().build())
+        open()
+        model.toggleStar(model.state.value.units.first().name)
+        go("Settings")
+        go("Alerts")
+        compose.onNodeWithText("1 starred unit").assertIsDisplayed()
+        go("Daily alerts")
+        go("Every unit")
+        assertEquals(AlertPrefs(on = true, everyUnit = true), model.alerts.value)
+        assertEquals(model.alerts.value, NppViewModel(compose.activity.application).alerts.value)
+        picture("light-alerts")
+    }
+
+    @Test
+    fun aNotificationOpensItsUnit() {
+        open()
+        go("Settings")
+        model.showUnit("Arkansas Nuclear 1")
+        compose.waitForIdle()
+        compose.onNodeWithText("Power history").assertExists()
+        assertEquals(null, model.asked.value)
+    }
+
+    @Test
+    fun moreThanAYearCanBeChosenOnceItIsKept() {
+        open(earlier = 200)
+        go("Overview")
+        go("All")
+        picture("light-all-days")
+        assertEquals(565, model.state.value.units.first().history.size)
     }
 
     @Test

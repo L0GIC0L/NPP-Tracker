@@ -9,7 +9,7 @@ import kotlin.math.abs
 import kotlin.math.sin
 
 /** Made-up power levels for the real units, where the app looks for the last report it downloaded. They are not NRC data. */
-fun writeSampleReport(app: Application) {
+fun writeSampleReport(app: Application, earlier: Int = 0) {
     val units = JSONArray(app.assets.open("reactors.json").bufferedReader().use { it.readText() }).let { all -> List(all.length()) { all.getJSONObject(it).getString("name") } }
     val last = LocalDate.of(2026, 12, 23)
     val date = DateTimeFormatter.ofPattern("M/d/yyyy")
@@ -18,7 +18,7 @@ fun writeSampleReport(app: Application) {
         units.forEachIndexed { u, name ->
             // Each unit has one refueling outage of about a month, and a few of them are in it or coming out of it.
             val outage = if (u % 12 == 3) 340 else (u * 37) % 320
-            for (day in 0 until 365) {
+            for (day in -earlier until 365) {
                 val since = day - outage
                 val power = when {
                     since in 0..27 -> 0

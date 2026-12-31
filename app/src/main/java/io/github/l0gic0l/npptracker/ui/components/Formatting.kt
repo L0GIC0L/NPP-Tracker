@@ -23,6 +23,8 @@ fun LocalDate.formatMedium(): String = format(mediumDate)
 
 fun LocalDate.formatShort(): String = format(shortDate)
 
+fun LocalDate.formatMonth(): String = format(monthYear)
+
 /**
  * Formats a date that may be known only to the month or year: "2026-08-30" becomes
  * "Aug 30, 2026", "2026-10" becomes "Oct 2026", and anything else ("2027", "Early 2029")
