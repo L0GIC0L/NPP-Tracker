@@ -1,0 +1,2 @@
+- Units offline each day: a calendar on the overview, darker the more units were off. The refueling seasons stand out.
+- Tap a day to see which units those were.

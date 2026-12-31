@@ -8,10 +8,6 @@ Power levels come from the NRC's public daily report and nowhere else.
 1. **New reactors:** advanced reactor projects under NRC review, next to the restarts.
 2. **Why a unit is offline,** from the NRC's event notifications, where a report names the unit.
 
-## Later
-
-- **Outage calendar:** how many units were offline on each day of the kept years, to see the refueling seasons.
-
 ## Not planned
 
 - Anything about a plant beyond what the NRC publishes for everyone.
@@ -19,6 +15,7 @@ Power levels come from the NRC's public daily report and nowhere else.
 
 ## Done
 
+- 1.8: a calendar of how many units were offline each day.
 - 1.7: when licenses end, and sharing a chart or its days.
 - 1.6: rankings, and two units on one chart.
 - 1.5: home screen widget with the fleet and your starred units.
