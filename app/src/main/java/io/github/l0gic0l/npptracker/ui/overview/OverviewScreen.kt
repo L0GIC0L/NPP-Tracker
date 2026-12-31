@@ -186,6 +186,7 @@ fun OverviewScreen(
                                 onUnitClick = onUnitClick,
                             )
                         }
+                        item(key = "rankings") { RankingsCard(units, onUnitClick) }
                         state.restarts?.let { restarts ->
                             item(key = "restarts") { RestartsCard(restarts.projects, onOpenRestarts) }
                         }

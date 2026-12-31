@@ -58,6 +58,7 @@ fun RangeSelector(selected: ChartRange, onSelect: (ChartRange) -> Unit, modifier
 
 /**
  * A 0-100% line chart over time. Tap or drag across the chart to read the value for a day.
+ * [other] is a second line, without a fill, over the days of the first.
  */
 @Composable
 fun PowerChart(
@@ -65,6 +66,8 @@ fun PowerChart(
     contentDescription: String,
     modifier: Modifier = Modifier,
     lineColor: Color = MaterialTheme.colorScheme.primary,
+    other: List<ChartPoint> = emptyList(),
+    otherColor: Color = MaterialTheme.colorScheme.tertiary,
 ) {
     if (points.isEmpty()) return
     val textMeasurer = rememberTextMeasurer()
@@ -168,6 +171,11 @@ fun PowerChart(
         }
         clipRect(right = left + chartWidth * drawn + 2.dp.toPx()) {
             drawPath(fill, Brush.verticalGradient(listOf(lineColor.copy(alpha = 0.28f), lineColor.copy(alpha = 0.02f)), top, bottom))
+            if (other.isNotEmpty()) {
+                val second = Path()
+                other.forEachIndexed { i, point -> if (i == 0) second.moveTo(xOf(point.date), yOf(point.value)) else second.lineTo(xOf(point.date), yOf(point.value)) }
+                drawPath(second, otherColor, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
             drawPath(line, lineColor, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
 
@@ -180,7 +188,10 @@ fun PowerChart(
             drawCircle(lineColor, radius = 5.dp.toPx(), center = Offset(x, y))
             drawCircle(holeColor, radius = 2.dp.toPx(), center = Offset(x, y))
 
-            val text = textMeasurer.measure("${if (totalDays > 366) point.date.formatMedium() else point.date.formatShort()} · ${point.value.roundToInt()}%", tooltipStyle)
+            val beside = other.firstOrNull { it.date == point.date }
+            if (beside != null) drawCircle(otherColor, radius = 4.dp.toPx(), center = Offset(x, yOf(beside.value)))
+            val values = "${point.value.roundToInt()}%" + if (beside != null) " and ${beside.value.roundToInt()}%" else ""
+            val text = textMeasurer.measure("${if (totalDays > 366) point.date.formatMedium() else point.date.formatShort()} · $values", tooltipStyle)
             val padH = 8.dp.toPx()
             val padV = 4.dp.toPx()
             val boxWidth = text.size.width + padH * 2

@@ -20,12 +20,14 @@ An Android app that tracks the daily status of every commercial nuclear power re
   - a 30-day, 90-day or 1-year power chart (tap or drag to read a day's value)
   - outage history and how long the unit has been online or offline
   - estimated thermal output, licensing data, vendor and containment type
+  - a second unit on the same chart, to compare the two
   - other units at the same site, and links to the NRC unit page and a map
 - **Fleet overview**:
   - how many units are generating, and fleet output weighted by licensed thermal power
   - the fleet output trend over the year
   - which units are offline or at reduced power, and what changed since the previous report
   - a map by state, which lists the units of the state you tap
+  - rankings: the longest runs, the most days at full power, and the fleets of the operators
   - breakdowns by NRC region and reactor type
 - **Plant restarts**: the shut-down reactors being returned to service (currently Palisades, Crane / Three Mile Island Unit 1 and Duane Arnold). For each one:
   - its stage, from announcement through NRC review, fuel loading and startup

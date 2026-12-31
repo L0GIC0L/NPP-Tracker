@@ -82,6 +82,7 @@ fun UnitsScreen(
                                 siteUnits = remember(state.units, unit) {
                                     state.units.filter { it.siteKey != null && it.siteKey == unit.siteKey && it.name != unit.name }
                                 },
+                                others = remember(state.units, unit) { state.units.filter { it.name != unit.name } },
                                 reportDate = state.reportDate,
                                 starred = unit.name in state.starred,
                                 showBack = navigator.scaffoldValue[ListDetailPaneScaffoldRole.List] == PaneAdaptedValue.Hidden,

@@ -5,13 +5,11 @@ Power levels come from the NRC's public daily report and nowhere else.
 
 ## Next
 
-1. **Rankings:** the longest runs, the most days at full power, and the fleets of each operator.
-2. **Compare two units** on one chart.
+1. **License timeline:** which licenses run out when.
+2. **Share** a unit's chart as a picture, or its history as a CSV file.
 
 ## Later
 
-- **License timeline:** which licenses run out when.
-- **Share** a unit's chart as a picture, or its history as a CSV file.
 - **Why a unit is offline,** from the NRC's event notifications, where a report names the unit.
 - **New reactors:** advanced reactor projects under NRC review, next to the restarts.
 
@@ -22,6 +20,7 @@ Power levels come from the NRC's public daily report and nowhere else.
 
 ## Done
 
+- 1.6: rankings, and two units on one chart.
 - 1.5: home screen widget with the fleet and your starred units.
 - 1.4: a map of the fleet by state.
 - 1.3: alerts for starred units, and days older than a year are kept.

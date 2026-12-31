@@ -70,6 +70,12 @@
         <item quantity="other">Offline for at least %1$d days</item>
     </plurals>
     <string name="power_history">Power history</string>
+    <string name="compare_button">Compare with another unit</string>
+    <string name="compare_with">Compare with</string>
+    <string name="compare_search">Search units</string>
+    <string name="compare_stop">Stop comparing</string>
+    <string name="compare_line">Average %1$d%% · %2$s offline</string>
+    <string name="chart_compared">%1$s Compared with %2$s, average %3$s.</string>
     <string name="range_30d">30 d</string>
     <string name="range_90d">90 d</string>
     <string name="range_1y">1 y</string>
@@ -124,6 +130,14 @@
     <string name="no_changes">No power changes since the previous report.</string>
     <string name="change_from_to">%1$d%% → %2$d%%</string>
     <string name="by_region">By NRC region</string>
+    <string name="rankings">Rankings</string>
+    <string name="rank_runs">Longest runs</string>
+    <string name="rank_full">Full power</string>
+    <string name="rank_operators">Operators</string>
+    <string name="rank_runs_note">Days since a unit was last reported offline.</string>
+    <string name="rank_full_note">Days at 100% in the last year of reports.</string>
+    <string name="rank_operators_note">As the NRC names them, by number of units.</string>
+    <string name="days_at_full">%1$d of %2$d days at full power</string>
     <string name="by_state">By state</string>
     <string name="tap_a_state">Tap a state to see its units.</string>
     <string name="by_type">By reactor type</string>
