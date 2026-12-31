@@ -122,6 +122,41 @@ class AppTest {
     }
 
     @Test
+    fun rankingsListRunsFullPowerAndOperators() {
+        open()
+        go("Overview")
+        val page = compose.onAllNodes(hasScrollAction()).onFirst()
+        page.performScrollToNode(hasText("Longest runs"))
+        page.performTouchInput { swipeUp(startY = height * 0.8f, endY = height * 0.5f, durationMillis = 1_000) }
+        compose.waitForIdle()
+        go("Full power")
+        compose.onAllNodesWithText("days at full power", substring = true).onFirst().assertExists()
+        go("Operators")
+        compose.onNodeWithText("Constellation Energy Generation", substring = true).assertExists()
+        picture("light-rankings")
+    }
+
+    @Test
+    fun twoUnitsShareAChart() {
+        open()
+        val (first, second) = model.state.value.units.filter { it.power == 0 }.map { it.name }
+        model.showUnit(first)
+        compose.waitForIdle()
+        compose.onNodeWithText("Compare with another unit").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Search units").performTextInput(second)
+        compose.waitForIdle()
+        picture("light-compare-pick")
+        compose.onAllNodesWithText(second).fetchSemanticsNodes().size.let { compose.onAllNodesWithText(second)[it - 1].performClick() }
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Compared with $second", substring = true).assertExists()
+        compose.onNodeWithText("Stop comparing").performScrollTo()
+        picture("light-compare")
+        go("Stop comparing")
+        compose.onNodeWithText("Compare with another unit").assertExists()
+    }
+
+    @Test
     fun aLongListShowsAllOfItOnceAsked() {
         open()
         go("Overview")

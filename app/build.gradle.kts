@@ -13,8 +13,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Raise both for each release. Builds up to 3 took the code from the CI run number.
-        versionCode = 105
-        versionName = "1.5"
+        versionCode = 106
+        versionName = "1.6"
     }
 
     signingConfigs {

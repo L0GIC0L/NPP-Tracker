@@ -2,6 +2,7 @@ package io.github.l0gic0l.npptracker.ui.units
 
 import android.net.Uri
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,6 +46,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -55,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalUriHandler
@@ -64,6 +67,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.l0gic0l.npptracker.R
+import io.github.l0gic0l.npptracker.data.DailyPower
 import io.github.l0gic0l.npptracker.data.Reactor
 import io.github.l0gic0l.npptracker.data.ReactorUnit
 import io.github.l0gic0l.npptracker.data.RestartProject
@@ -98,6 +102,7 @@ import java.time.LocalDate
 fun UnitDetailPane(
     unit: ReactorUnit,
     siteUnits: List<ReactorUnit>,
+    others: List<ReactorUnit>,
     reportDate: LocalDate?,
     starred: Boolean,
     showBack: Boolean,
@@ -154,7 +159,7 @@ fun UnitDetailPane(
             ) {
                 StatusCard(unit, Modifier.arriving(0))
                 if (restart != null) RestartProjectCard(restart, onOpenRestarts)
-                HistoryCard(unit, reportDate, Modifier.arriving(1))
+                HistoryCard(unit, others, reportDate, Modifier.arriving(1))
                 OutagesCard(unit, Modifier.arriving(2))
                 DetailsCard(unit.reactor, Modifier.arriving(3))
                 if (siteUnits.isNotEmpty()) SiteCard(siteUnits, onUnitClick)
@@ -243,28 +248,56 @@ private fun RestartProjectCard(project: RestartProject, onOpenRestarts: () -> Un
 }
 
 @Composable
-private fun HistoryCard(unit: ReactorUnit, reportDate: LocalDate?, modifier: Modifier) {
+private fun HistoryCard(unit: ReactorUnit, others: List<ReactorUnit>, reportDate: LocalDate?, modifier: Modifier) {
     var range by rememberSaveable { mutableStateOf(ChartRange.YEAR) }
+    var otherName by rememberSaveable(unit.name) { mutableStateOf<String?>(null) }
+    var picking by rememberSaveable { mutableStateOf(false) }
     val end = reportDate ?: unit.latest?.date ?: return
     val days = remember(unit.history, range, end) { unit.since(end.minusDays(range.days - 1)) }
     if (days.isEmpty()) return
     val average = averagePower(days) ?: 0.0
     val averageText = stringResource(R.string.power_percent, average.toInt())
+    val other = others.firstOrNull { it.name == otherName }
+    val otherDays = remember(other, days) { other?.since(days.first().date).orEmpty() }
+    val description = stringResource(R.string.chart_description, days.first().date.formatMedium(), days.last().date.formatMedium(), averageText)
+    if (picking) ComparePicker(others, onPick = { otherName = it; picking = false }, onDismiss = { picking = false })
     SectionCard(stringResource(R.string.power_history), Icons.AutoMirrored.Outlined.ShowChart, modifier) {
         RangeSelector(range, { range = it }, Modifier.fillMaxWidth(), unit.history.first().date, end)
         PowerChart(
             points = remember(days) { days.map { ChartPoint(it.date, it.power.toFloat()) } },
-            contentDescription = stringResource(
-                R.string.chart_description,
-                days.first().date.formatMedium(),
-                days.last().date.formatMedium(),
-                averageText,
-            ),
+            contentDescription = if (other == null) description else {
+                stringResource(R.string.chart_compared, description, other.name, stringResource(R.string.power_percent, (averagePower(otherDays) ?: 0.0).toInt()))
+            },
+            other = remember(otherDays) { otherDays.map { ChartPoint(it.date, it.power.toFloat()) } },
         )
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StatTile(stringResource(R.string.average_power), averageText, Modifier.weight(1f).fillMaxHeight())
             StatTile(stringResource(R.string.days_offline), days.count { it.power <= 0 }.toString(), Modifier.weight(1f).fillMaxHeight())
             StatTile(stringResource(R.string.outage_count), outages(days).size.toString(), Modifier.weight(1f).fillMaxHeight())
+        }
+        if (other != null) {
+            CompareLine(unit.name, days, MaterialTheme.colorScheme.primary)
+            CompareLine(other.name, otherDays, MaterialTheme.colorScheme.tertiary)
+        }
+        TextButton(onClick = { if (other == null) picking = true else otherName = null }) {
+            Text(stringResource(if (other == null) R.string.compare_button else R.string.compare_stop))
+        }
+    }
+}
+
+/** Which unit a line of the chart is, and its days in numbers. */
+@Composable
+private fun CompareLine(name: String, days: List<DailyPower>, color: Color) {
+    val off = days.count { it.power <= 0 }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.size(20.dp, 5.dp).clip(corner(3.dp)).background(color))
+        Column {
+            Text(name, style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.compare_line, (averagePower(days) ?: 0.0).toInt(), pluralStringResource(R.plurals.days, off, off)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
