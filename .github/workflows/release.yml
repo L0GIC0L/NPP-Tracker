@@ -95,4 +95,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           version=$(scripts/release.sh version)
-          gh release create "v$version" out/*.apk --target "$GITHUB_SHA" --title "NPP Tracker $version" --notes-file out/notes.md --latest
+          # GitHub sometimes answers with HTTP 500 here.
+          for try in 1 2 3; do
+            gh release create "v$version" out/*.apk --target "$GITHUB_SHA" --title "NPP Tracker $version" --notes-file out/notes.md --latest && exit 0
+            sleep 30
+          done
+          exit 1
