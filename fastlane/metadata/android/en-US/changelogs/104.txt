@@ -1,0 +1,1 @@
+The overview has a map of the fleet by state. Each state shows how many of its units are at full power, reduced or offline, and a tap lists them. Catawba, Fermi, Hope Creek and Salem are now listed in their own states.

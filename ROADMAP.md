@@ -5,8 +5,7 @@ Power levels come from the NRC's public daily report and nowhere else.
 
 ## Next
 
-1. **Map of the fleet by state.** Tap a state to see its units.
-2. **Home screen widget.** How much of the fleet is generating, and how your starred units are doing.
+1. **Home screen widget.** How much of the fleet is generating, and how your starred units are doing.
 
 ## Later
 
@@ -24,6 +23,7 @@ Power levels come from the NRC's public daily report and nowhere else.
 
 ## Done
 
+- 1.4: a map of the fleet by state.
 - 1.3: alerts for starred units, and days older than a year are kept.
 - 1.2: clearer screens and more motion.
 - 1.1: the look can be changed in Settings.
