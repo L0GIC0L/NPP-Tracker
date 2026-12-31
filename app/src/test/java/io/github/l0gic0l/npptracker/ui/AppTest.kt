@@ -12,6 +12,9 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.click
+import io.github.l0gic0l.npptracker.ui.components.formatMonth
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -160,6 +163,24 @@ class AppTest {
         picture("light-compare")
         go("Stop comparing")
         compose.onNodeWithText("Compare with another unit").assertExists()
+    }
+
+    @Test
+    fun aDayInTheCalendarListsItsUnits() {
+        open()
+        go("Overview")
+        val page = compose.onAllNodes(hasScrollAction()).onFirst()
+        page.performScrollToNode(hasText("Units offline each day"))
+        page.performTouchInput { swipeUp(startY = height * 0.8f, endY = height * 0.4f, durationMillis = 1_000) }
+        compose.waitForIdle()
+        val last = model.state.value.reportDate!!
+        val month = compose.onNode(hasContentDescription(last.formatMonth() + ",", substring = true))
+        val label = 60 * compose.density.density
+        month.performTouchInput { click(Offset(label + (width - label) * (last.dayOfMonth - 0.5f) / 31, height / 2f)) }
+        compose.waitForIdle()
+        val off = model.state.value.units.count { it.power == 0 }
+        compose.onNodeWithText("$off units offline on ", substring = true).assertExists()
+        picture("light-outages")
     }
 
     @Test

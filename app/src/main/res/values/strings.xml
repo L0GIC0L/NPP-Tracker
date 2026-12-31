@@ -142,6 +142,14 @@
     <string name="rank_full_note">Days at 100% in the last year of reports.</string>
     <string name="rank_operators_note">As the NRC names them, by number of units.</string>
     <string name="days_at_full">%1$d of %2$d days at full power</string>
+    <string name="outages">Units offline each day</string>
+    <string name="outages_note">From %1$d on the lightest day to %2$d on the darkest. Most units refuel in spring or fall, when demand is low. Tap a day to see which.</string>
+    <string name="outages_all">Show all %1$d months</string>
+    <string name="outages_month">%1$s, from %2$d to %3$d units offline</string>
+    <plurals name="outages_on">
+        <item quantity="one">%1$d unit offline on %2$s, with its status now</item>
+        <item quantity="other">%1$d units offline on %2$s, with their status now</item>
+    </plurals>
     <string name="licenses">Licenses</string>
     <plurals name="licenses_end">
         <item quantity="one">%1$d license ends from %2$d to %3$d</item>

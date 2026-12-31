@@ -187,6 +187,7 @@ fun OverviewScreen(
                                 onUnitClick = onUnitClick,
                             )
                         }
+                        item(key = "outages") { OutageCalendarCard(units, onUnitClick) }
                         item(key = "rankings") { RankingsCard(units, onUnitClick) }
                         item(key = "licenses") { LicensesCard(units, state.reportDate ?: LocalDate.now(), onUnitClick) }
                         state.restarts?.let { restarts ->

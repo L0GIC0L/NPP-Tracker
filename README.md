@@ -28,6 +28,7 @@ An Android app that tracks the daily status of every commercial nuclear power re
   - the fleet output trend over the year
   - which units are offline or at reduced power, and what changed since the previous report
   - a map by state, which lists the units of the state you tap
+  - units offline on each day of the kept history, month by month, with the refueling seasons in it
   - licenses: how many end in each five years, and whose are next
   - rankings: the longest runs, the most days at full power, and the fleets of the operators
   - breakdowns by NRC region and reactor type
