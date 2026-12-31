@@ -19,17 +19,20 @@ data class DailyPower(val date: LocalDate, val power: Int)
 object PowerReportParser {
     private val dateFormat = DateTimeFormatter.ofPattern("M/d/yyyy")
 
+    /** The day in the first column, or null in the heading and in malformed lines. */
+    fun date(column: String): LocalDate? = try {
+        LocalDate.parse(column.trim().substringBefore(' '), dateFormat)
+    } catch (_: DateTimeParseException) {
+        null
+    }
+
     /** Returns each unit's history sorted oldest day first. Malformed lines are skipped. */
     fun parse(text: String): Map<String, List<DailyPower>> {
         val byUnit = HashMap<String, MutableMap<LocalDate, Int>>()
         for (line in text.lineSequence()) {
             val parts = line.split('|')
             if (parts.size < 3) continue
-            val date = try {
-                LocalDate.parse(parts[0].trim().substringBefore(' '), dateFormat)
-            } catch (_: DateTimeParseException) {
-                continue
-            }
+            val date = date(parts[0]) ?: continue
             val power = parts[2].trim().toIntOrNull() ?: continue
             val unit = parts[1].trim().ifEmpty { continue }
             byUnit.getOrPut(unit) { HashMap() }[date] = power

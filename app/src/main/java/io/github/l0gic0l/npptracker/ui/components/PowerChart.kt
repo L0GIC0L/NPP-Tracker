@@ -45,11 +45,15 @@ enum class ChartRange(val days: Long, @StringRes val label: Int) {
     MONTH(30, R.string.range_30d),
     QUARTER(90, R.string.range_90d),
     YEAR(365, R.string.range_1y),
+
+    /** Only offered once more than a year has been kept. */
+    ALL(100_000, R.string.range_all),
 }
 
 @Composable
-fun RangeSelector(selected: ChartRange, onSelect: (ChartRange) -> Unit, modifier: Modifier = Modifier) {
-    ConnectedChoice(ChartRange.entries.map { stringResource(it.label) }, selected.ordinal, modifier) { onSelect(ChartRange.entries[it]) }
+fun RangeSelector(selected: ChartRange, onSelect: (ChartRange) -> Unit, modifier: Modifier = Modifier, first: LocalDate, last: LocalDate) {
+    val more = ChronoUnit.DAYS.between(first, last) >= ChartRange.YEAR.days
+    ConnectedChoice(ChartRange.entries.filter { it != ChartRange.ALL || more }.map { stringResource(it.label) }, selected.ordinal, modifier) { onSelect(ChartRange.entries[it]) }
 }
 
 /**
@@ -138,7 +142,7 @@ fun PowerChart(
         val labelCount = (chartWidth / 100.dp.toPx()).toInt().coerceIn(2, 5)
         for (i in 0 until labelCount) {
             val date = start.plusDays((totalDays * i / (labelCount - 1)).roundToInt().toLong())
-            val label = textMeasurer.measure(date.formatShort(), labelStyle)
+            val label = textMeasurer.measure(if (totalDays > 366) date.formatMonth() else date.formatShort(), labelStyle)
             val x = left + chartWidth * i / (labelCount - 1)
             val labelX = when (i) {
                 0 -> x
@@ -176,7 +180,7 @@ fun PowerChart(
             drawCircle(lineColor, radius = 5.dp.toPx(), center = Offset(x, y))
             drawCircle(holeColor, radius = 2.dp.toPx(), center = Offset(x, y))
 
-            val text = textMeasurer.measure("${point.date.formatShort()} · ${point.value.roundToInt()}%", tooltipStyle)
+            val text = textMeasurer.measure("${if (totalDays > 366) point.date.formatMedium() else point.date.formatShort()} · ${point.value.roundToInt()}%", tooltipStyle)
             val padH = 8.dp.toPx()
             val padV = 4.dp.toPx()
             val boxWidth = text.size.width + padH * 2

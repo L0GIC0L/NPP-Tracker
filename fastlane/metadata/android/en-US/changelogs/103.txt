@@ -1,0 +1,1 @@
+Alerts: a notification when a starred unit, or any unit, goes offline, comes back or changes power by a lot (Settings, Alerts). Days older than the NRC's 365-day file are now kept, so the charts grow past one year.

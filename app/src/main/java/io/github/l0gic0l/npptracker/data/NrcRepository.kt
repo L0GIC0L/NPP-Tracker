@@ -15,7 +15,7 @@ data class PowerReport(
 
 /**
  * Loads the bundled unit details and the NRC daily power report. The last downloaded
- * report is kept on disk so the app still works offline.
+ * report is kept on disk so the app still works offline, and with it the days that are too old for the NRC's file.
  */
 class NrcRepository(private val context: Context) {
     private val cacheFile = File(context.filesDir, "power_reactor_status.txt")
@@ -35,8 +35,9 @@ class NrcRepository(private val context: Context) {
         val text = httpGet(STATUS_URL)
         val history = PowerReportParser.parse(text)
         if (history.isEmpty()) throw IOException("The NRC report could not be read")
-        writeAtomically(cacheFile, text)
-        PowerReport(history, Instant.now())
+        val all = if (cacheFile.exists()) withEarlierDays(cacheFile.readText(), text) else text
+        writeAtomically(cacheFile, all)
+        PowerReport(if (all === text) history else PowerReportParser.parse(all), Instant.now())
     }
 
     companion object {

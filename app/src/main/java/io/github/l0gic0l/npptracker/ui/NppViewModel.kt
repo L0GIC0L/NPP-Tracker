@@ -5,6 +5,9 @@ import android.content.Context
 import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.l0gic0l.npptracker.alerts.DailyCheck
+import io.github.l0gic0l.npptracker.data.AlertPrefs
+import io.github.l0gic0l.npptracker.data.AlertStore
 import io.github.l0gic0l.npptracker.data.LookStore
 import io.github.l0gic0l.npptracker.data.NrcRepository
 import io.github.l0gic0l.npptracker.data.PowerReport
@@ -88,12 +91,12 @@ private fun ReactorUnit.matches(query: String): Boolean {
 class NppViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = NrcRepository(application)
     private val restartRepository = RestartRepository(application)
-    private val prefs = application.getSharedPreferences("npp_tracker", Context.MODE_PRIVATE)
+    private val prefs = application.getSharedPreferences(AlertStore.FILE, Context.MODE_PRIVATE)
     private var reactors: Map<String, Reactor> = emptyMap()
     private var restartJob: Job? = null
 
     private val _state = MutableStateFlow(
-        NppUiState(starred = prefs.getStringSet(KEY_STARRED, emptySet()).orEmpty().toSet())
+        NppUiState(starred = prefs.getStringSet(AlertStore.STARRED, emptySet()).orEmpty().toSet())
     )
     val state: StateFlow<NppUiState> = _state.asStateFlow()
 
@@ -104,6 +107,30 @@ class NppViewModel(application: Application) : AndroidViewModel(application) {
     val look: StateFlow<UiPrefs> = _look.asStateFlow()
 
     fun changeLook(change: UiPrefs.() -> UiPrefs) = lookStore.save(_look.updateAndGet { it.change() })
+
+    private val alertStore = AlertStore(prefs)
+    private val _alerts = MutableStateFlow(alertStore.prefs)
+
+    /** What the phone tells about while the app is closed. */
+    val alerts: StateFlow<AlertPrefs> = _alerts.asStateFlow()
+
+    fun changeAlerts(change: AlertPrefs.() -> AlertPrefs) {
+        val before = _alerts.value
+        val now = _alerts.updateAndGet { it.change() }
+        // What is already on screen is not news.
+        if (now.on && !before.on) alertStore.told = _state.value.reportDate
+        alertStore.prefs = now
+        if (now.on != before.on) DailyCheck.set(getApplication(), now.on)
+    }
+
+    private val _asked = MutableStateFlow<String?>(null)
+
+    /** A unit that a notification asked for, until it is on show. */
+    val asked: StateFlow<String?> = _asked.asStateFlow()
+
+    fun showUnit(name: String?) {
+        _asked.value = name
+    }
 
     init {
         viewModelScope.launch {
@@ -162,7 +189,7 @@ class NppViewModel(application: Application) : AndroidViewModel(application) {
     fun toggleStar(name: String) {
         _state.update {
             val starred = if (name in it.starred) it.starred - name else it.starred + name
-            prefs.edit { putStringSet(KEY_STARRED, starred) }
+            prefs.edit { putStringSet(AlertStore.STARRED, starred) }
             it.copy(starred = starred)
         }
     }
@@ -184,7 +211,6 @@ class NppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private companion object {
-        const val KEY_STARRED = "starred"
         val MAX_CACHE_AGE: Duration = Duration.ofHours(1)
     }
 }

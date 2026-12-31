@@ -123,6 +123,16 @@ private fun AppShell(viewModel: NppViewModel, prefs: UiPrefs) {
         }
     }
 
+    val asked by viewModel.asked.collectAsStateWithLifecycle()
+    LaunchedEffect(asked) {
+        if (asked != null) {
+            pendingUnit = asked
+            destination = AppDestination.UNITS
+            viewModel.showUnit(null)
+        }
+    }
+    val alerts by viewModel.alerts.collectAsStateWithLifecycle()
+
     BackHandler(enabled = destination != AppDestination.UNITS) { destination = AppDestination.UNITS }
 
     Box(Modifier.fillMaxSize()) {
@@ -178,6 +188,9 @@ private fun AppShell(viewModel: NppViewModel, prefs: UiPrefs) {
                 AppDestination.SETTINGS -> SettingsScreen(
                     prefs = prefs,
                     change = viewModel::changeLook,
+                    alerts = alerts,
+                    changeAlerts = viewModel::changeAlerts,
+                    starred = state.starred.size,
                     open = settingsPage,
                     onOpen = { settingsPage = it },
                     onAbout = { showAbout = true },

@@ -31,11 +31,12 @@ An Android app that tracks the daily status of every commercial nuclear power re
   - a dated timeline of milestones, plus the target date, capacity, design, power buyer and federal financing
   - links to the sources and the NRC page
   - for a restart that already appears in the NRC daily report (Palisades), its live status and a link to its unit page; that unit is marked "Restarting" in the lists
+- **Alerts**, once switched on in Settings: a notification when a starred unit, or any unit, goes offline, comes back or changes by 20 points or more
 - **Settings for the look**, with a search and live previews:
   - light, dark or pure black; colors from the wallpaper (Android 12 and later), or eleven accents and any hue of your own
   - four palettes, three levels of contrast and four corner sizes; the colors for full, reduced and offline stay the same with every accent and palette
   - springs that bounce or glide, their speed, and **Reduce motion**
-- **Works offline**: the last report is cached on the device, and pulling down refreshes it.
+- **Works offline**: the last report is cached on the device, and pulling down refreshes it. Days that drop out of the NRC's 365-day file are kept, so the charts grow past one year
 
 ### Foldables and tablets
 
@@ -79,6 +80,8 @@ tests, builds, signs and publishes it. Changes that leave the version alone rele
 holds the signing key in Base64. Without it, or with another key than the latest release has, nothing is published.
 
 
+What is planned next is in [ROADMAP.md](ROADMAP.md).
+
 ## Data sources
 
 - **Power levels**: the NRC [Power Reactor Status Report](https://www.nrc.gov/documents-reports/document-collections/events-reports-associated-with/power-reactor-status-reports/ps). The app downloads the 365-day text file, which the NRC updates every day. The app refreshes it on launch when the cached copy is more than an hour old, and whenever you pull to refresh.
@@ -97,6 +100,7 @@ Power is reported as a percentage of licensed thermal power as of the morning of
 
 ```
 app/src/main/java/io/github/l0gic0l/npptracker/
+├── alerts/        the check for a new report while the app is closed, and its notification
 ├── data/          NRC download and cache, report parser, unit and fleet statistics, restart projects
 ├── ui/
 │   ├── NppApp.kt        app shell: look, adaptive navigation suite, about dialog

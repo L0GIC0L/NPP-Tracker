@@ -2,8 +2,13 @@
 
 package io.github.l0gic0l.npptracker.ui.settings
 
+import android.Manifest
+import android.content.Intent
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -30,6 +35,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -50,6 +56,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.app.NotificationManagerCompat
+import io.github.l0gic0l.npptracker.data.AlertPrefs
 import io.github.l0gic0l.npptracker.data.UiPrefs
 import io.github.l0gic0l.npptracker.ui.adaptive.HingeSplit
 import io.github.l0gic0l.npptracker.ui.adaptive.LocalScreenSettled
@@ -75,11 +84,33 @@ import io.github.l0gic0l.npptracker.ui.theme.tint
  * any, and [onAbout] shows what the app has to say about itself.
  */
 @Composable
-fun SettingsScreen(prefs: UiPrefs, change: (UiPrefs.() -> UiPrefs) -> Unit, open: String?, onOpen: (String?) -> Unit, onAbout: () -> Unit) {
+fun SettingsScreen(
+    prefs: UiPrefs,
+    change: (UiPrefs.() -> UiPrefs) -> Unit,
+    alerts: AlertPrefs,
+    changeAlerts: (AlertPrefs.() -> AlertPrefs) -> Unit,
+    /** How many units are starred. */
+    starred: Int,
+    open: String?,
+    onOpen: (String?) -> Unit,
+    onAbout: () -> Unit,
+) {
     // Null while the search is closed.
     var query by rememberSaveable { mutableStateOf<String?>(null) }
     var asking by rememberSaveable { mutableStateOf(false) }
-    val pages = settingsPages(prefs, SettingsActions(change, reset = { asking = true }, about = onAbout))
+    var blocked by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) changeAlerts { copy(on = true) } else blocked = true
+    }
+    fun allow(on: Boolean) {
+        when {
+            !on || NotificationManagerCompat.from(context).areNotificationsEnabled() -> changeAlerts { copy(on = on) }
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            else -> blocked = true
+        }
+    }
+    val pages = settingsPages(prefs, alerts, starred, SettingsActions(change, changeAlerts, ::allow, reset = { asking = true }, about = onAbout))
     BackHandler(open != null) { onOpen(null) }
     BackHandler(open == null && query != null) { query = null }
     TabPages(pages.indexOfFirst { it.id == open } + 1) { at ->
@@ -88,11 +119,24 @@ fun SettingsScreen(prefs: UiPrefs, change: (UiPrefs.() -> UiPrefs) -> Unit, open
             if (page == null) PageList(pages, query, { query = it }, onOpen) else SettingsPageScreen(page) { onOpen(null) }
         }
     }
+    if (blocked) AlertDialog(
+        onDismissRequest = { blocked = false },
+        icon = { Icon(Icons.Rounded.NotificationsOff, contentDescription = null) },
+        title = { Text("Notifications are off") },
+        text = { Text("Android does not let NPP Tracker show notifications. Allow them in the app's settings, then switch alerts on.") },
+        confirmButton = {
+            TextButton({
+                blocked = false
+                runCatching { context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)) }
+            }, shapes = ButtonDefaults.shapes()) { Text("Open settings") }
+        },
+        dismissButton = { TextButton({ blocked = false }, shapes = ButtonDefaults.shapes()) { Text("Not now") } },
+    )
     if (asking) AlertDialog(
         onDismissRequest = { asking = false },
         icon = { Icon(Icons.Rounded.RestartAlt, contentDescription = null) },
         title = { Text("Reset settings?") },
-        text = { Text("Puts every setting back to its default. Your starred units stay.") },
+        text = { Text("Puts the look and motion back to their defaults. Your starred units and alerts stay.") },
         confirmButton = { TextButton({ change { UiPrefs() }; asking = false }, shapes = ButtonDefaults.shapes()) { Text("Reset") } },
         dismissButton = { TextButton({ asking = false }, shapes = ButtonDefaults.shapes()) { Text("Cancel") } },
     )
