@@ -2,7 +2,9 @@ package io.github.l0gic0l.npptracker.ui
 
 import android.app.Application
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
 import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.geometry.Rect
@@ -191,8 +193,9 @@ class AppTest {
         assertEquals("text/csv", csv.type)
         assertEquals(366, table.readLines().size)
         assertEquals("Date,$name (%)", table.readLines().first())
-        // Nothing is drawn in a test before a picture is taken.
         picture("light-share")
+        // Nothing is drawn in a test by itself, and picture() does nothing where none are recorded.
+        compose.runOnUiThread { compose.activity.window.decorView.run { draw(Canvas(Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888))) } }
         val (png, file) = shared("Chart as a picture")
         assertEquals("image/png", png.type)
         file.copyTo(File("src/test/screenshots/light-shared.png"), overwrite = true)
