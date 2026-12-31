@@ -28,6 +28,9 @@ STATUS_NAME_ALIASES = {
     "River Bend 1": "River Bend Station 1",
 }
 
+# The NRC gives a location by the nearest city, which for these plants is across a state border.
+STATES = {"Catawba": "SC", "Fermi": "MI", "Hope Creek": "NJ", "Salem": "NJ"}
+
 
 def fetch(url):
     req = urllib.request.Request(url, headers={"User-Agent": "NPP-Tracker metadata generator"})
@@ -106,7 +109,7 @@ def main():
             "license": text(cells[1]),
             "type": text(cells[2]),
             "location": location,
-            "state": location.rsplit(",", 1)[-1].strip(),
+            "state": STATES.get(name.rsplit(" ", 1)[0], location.rsplit(",", 1)[-1].strip()),
             "operator": text(cells[4]),
             "region": int(text(cells[5])),
             "nrcUrl": BASE + href.group(1) if href else None,

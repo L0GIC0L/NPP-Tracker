@@ -134,9 +134,10 @@ fun OverviewScreen(
                         item(key = "trend", span = StaggeredGridItemSpan.FullLine) { FleetTrendCard(units, Modifier.arriving(1)) }
                     },
                     second = {
+                        item(key = "map") { StateMapCard(units, onUnitClick, Modifier.arriving(2)) }
                         item(key = "offline") {
                             UnitListCard(
-                                modifier = Modifier.arriving(2),
+                                modifier = Modifier.arriving(3),
                                 icon = Icons.Outlined.PowerOff,
                                 title = stringResource(R.string.offline_units) + " · ${offline.size}",
                                 units = offline,
@@ -159,7 +160,7 @@ fun OverviewScreen(
                         }
                         item(key = "reduced") {
                             UnitListCard(
-                                modifier = Modifier.arriving(3),
+                                modifier = Modifier.arriving(4),
                                 icon = Icons.Outlined.Speed,
                                 title = stringResource(R.string.reduced_units) + " · ${reduced.size}",
                                 units = reduced,
@@ -173,7 +174,7 @@ fun OverviewScreen(
                                 unit.history.getOrNull(unit.history.size - 2)?.date
                             }
                             UnitListCard(
-                                modifier = Modifier.arriving(4),
+                                modifier = Modifier.arriving(5),
                                 icon = Icons.Outlined.SwapVert,
                                 title = stringResource(R.string.changes_title, previous?.formatMedium() ?: "—"),
                                 units = changed,
@@ -366,7 +367,7 @@ private fun TypesCard(units: List<ReactorUnit>) {
 
 /** A group of units with its size, how many are generating and its combined output. */
 @Composable
-private fun GroupRow(title: String, subtitle: String, units: List<ReactorUnit>) {
+internal fun GroupRow(title: String, subtitle: String, units: List<ReactorUnit>) {
     if (units.isEmpty()) return
     val output = weightedPower(units)
     val filled by entrance(MaterialTheme.motionScheme.slowSpatialSpec())

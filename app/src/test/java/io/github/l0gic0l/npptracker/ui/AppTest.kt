@@ -7,6 +7,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -18,6 +19,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
@@ -97,6 +100,25 @@ class AppTest {
         compose.waitForIdle()
         compose.onNodeWithText("Power history").assertExists()
         picture("light-unit")
+    }
+
+    @Test
+    fun aStateOnTheMapShowsItsUnits() {
+        open()
+        go("Overview")
+        val illinois = model.state.value.units.filter { it.reactor?.state == "IL" }
+        val page = compose.onAllNodes(hasScrollAction()).onFirst()
+        page.performScrollToNode(hasText("By state"))
+        page.performTouchInput { swipeUp(startY = height * 0.9f, endY = height * 0.2f, durationMillis = 1_000) }
+        compose.waitForIdle()
+        compose.onNodeWithText("Tap a state to see its units.").assertExists()
+        compose.onNode(hasContentDescription("Illinois, ${illinois.size} units", substring = true)).performClick()
+        compose.waitForIdle()
+        picture("light-map")
+        compose.onNodeWithText("Illinois · IL").assertExists()
+        compose.onAllNodesWithText(illinois.first().name).onFirst().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Power history").assertExists()
     }
 
     @Test

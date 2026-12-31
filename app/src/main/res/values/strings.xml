@@ -124,6 +124,8 @@
     <string name="no_changes">No power changes since the previous report.</string>
     <string name="change_from_to">%1$d%% → %2$d%%</string>
     <string name="by_region">By NRC region</string>
+    <string name="by_state">By state</string>
+    <string name="tap_a_state">Tap a state to see its units.</string>
     <string name="by_type">By reactor type</string>
     <string name="group_summary">%1$d units · %2$d generating</string>
     <string name="region_1_area">Northeast</string>
