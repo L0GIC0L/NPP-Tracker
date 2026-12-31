@@ -1,0 +1,1 @@
+The overview shows how many operating licenses end in each five years and whose are next. On a unit's page, Share sends the chart as a picture or its days as a CSV file.

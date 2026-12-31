@@ -1,6 +1,10 @@
 package io.github.l0gic0l.npptracker.ui
 
 import android.app.Application
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
 import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.geometry.Rect
@@ -19,9 +23,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
-import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -34,7 +38,9 @@ import io.github.l0gic0l.npptracker.data.Corners
 import io.github.l0gic0l.npptracker.data.PaletteStyle
 import io.github.l0gic0l.npptracker.data.ThemeMode
 import io.github.l0gic0l.npptracker.data.UiPrefs
+import io.github.l0gic0l.npptracker.data.licenses
 import io.github.l0gic0l.npptracker.ui.adaptive.Fold
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -154,6 +160,46 @@ class AppTest {
         picture("light-compare")
         go("Stop comparing")
         compose.onNodeWithText("Compare with another unit").assertExists()
+    }
+
+    @Test
+    fun licensesListTheNextToEnd() {
+        open()
+        go("Overview")
+        val page = compose.onAllNodes(hasScrollAction()).onFirst()
+        page.performScrollToNode(hasText("Licenses"))
+        page.performTouchInput { swipeUp(startY = height * 0.8f, endY = height * 0.58f, durationMillis = 1_000) }
+        compose.waitForIdle()
+        val first = licenses(model.state.value.units).first()
+        compose.onAllNodesWithText(first.unit.name).onFirst().assertExists()
+        picture("light-licenses")
+    }
+
+    @Test
+    fun theChartAndItsDaysCanBeShared() {
+        open()
+        val name = "Arkansas Nuclear 1"
+        model.showUnit(name)
+        compose.waitForIdle()
+        fun shared(choice: String): Pair<Intent, File> {
+            compose.onNodeWithText("Share").performScrollTo().performClick()
+            compose.waitForIdle()
+            compose.onNodeWithText(choice).performClick()
+            var chooser: Intent? = null
+            compose.waitUntil(20_000) { shadowOf(Looper.getMainLooper()).idle(); chooser = shadowOf(compose.activity).nextStartedActivity ?: chooser; chooser != null }
+            return chooser!!.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)!! to File(compose.activity.cacheDir, "shared").listFiles()!!.single()
+        }
+        val (csv, table) = shared("Days as a CSV file")
+        assertEquals("text/csv", csv.type)
+        assertEquals(366, table.readLines().size)
+        assertEquals("Date,$name (%)", table.readLines().first())
+        picture("light-share")
+        // Nothing is drawn in a test by itself, and picture() does nothing where none are recorded.
+        compose.runOnUiThread { compose.activity.window.decorView.run { draw(Canvas(Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888))) } }
+        val (png, file) = shared("Chart as a picture")
+        assertEquals("image/png", png.type)
+        file.copyTo(File("src/test/screenshots/light-shared.png"), overwrite = true)
+        assertTrue(BitmapFactory.decodeFile(file.path).width > 500)
     }
 
     @Test

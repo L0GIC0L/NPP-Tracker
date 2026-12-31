@@ -1,5 +1,6 @@
 package io.github.l0gic0l.npptracker.ui.units
 
+import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -34,6 +35,8 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PowerOff
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -52,14 +55,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -96,6 +107,7 @@ import io.github.l0gic0l.npptracker.ui.motion.entrance
 import io.github.l0gic0l.npptracker.ui.theme.LocalStatusColors
 import io.github.l0gic0l.npptracker.ui.theme.corner
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -247,6 +259,7 @@ private fun RestartProjectCard(project: RestartProject, onOpenRestarts: () -> Un
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HistoryCard(unit: ReactorUnit, others: List<ReactorUnit>, reportDate: LocalDate?, modifier: Modifier) {
     var range by rememberSaveable { mutableStateOf(ChartRange.YEAR) }
@@ -261,26 +274,58 @@ private fun HistoryCard(unit: ReactorUnit, others: List<ReactorUnit>, reportDate
     val otherDays = remember(other, days) { other?.since(days.first().date).orEmpty() }
     val description = stringResource(R.string.chart_description, days.first().date.formatMedium(), days.last().date.formatMedium(), averageText)
     if (picking) ComparePicker(others, onPick = { otherName = it; picking = false }, onDismiss = { picking = false })
+    val layer = rememberGraphicsLayer()
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val density = LocalDensity.current.density
+    val paper = MaterialTheme.colorScheme.surfaceContainer
+    val ink = MaterialTheme.colorScheme.onSurface
+    val source = stringResource(R.string.share_source, days.first().date.formatMedium(), days.last().date.formatMedium())
     SectionCard(stringResource(R.string.power_history), Icons.AutoMirrored.Outlined.ShowChart, modifier) {
         RangeSelector(range, { range = it }, Modifier.fillMaxWidth(), unit.history.first().date, end)
-        PowerChart(
-            points = remember(days) { days.map { ChartPoint(it.date, it.power.toFloat()) } },
-            contentDescription = if (other == null) description else {
-                stringResource(R.string.chart_compared, description, other.name, stringResource(R.string.power_percent, (averagePower(otherDays) ?: 0.0).toInt()))
-            },
-            other = remember(otherDays) { otherDays.map { ChartPoint(it.date, it.power.toFloat()) } },
-        )
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatTile(stringResource(R.string.average_power), averageText, Modifier.weight(1f).fillMaxHeight())
-            StatTile(stringResource(R.string.days_offline), days.count { it.power <= 0 }.toString(), Modifier.weight(1f).fillMaxHeight())
-            StatTile(stringResource(R.string.outage_count), outages(days).size.toString(), Modifier.weight(1f).fillMaxHeight())
+        Column(
+            Modifier.drawWithContent { layer.record { this@drawWithContent.drawContent() }; drawLayer(layer) },
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            PowerChart(
+                points = remember(days) { days.map { ChartPoint(it.date, it.power.toFloat()) } },
+                contentDescription = if (other == null) description else {
+                    stringResource(R.string.chart_compared, description, other.name, stringResource(R.string.power_percent, (averagePower(otherDays) ?: 0.0).toInt()))
+                },
+                other = remember(otherDays) { otherDays.map { ChartPoint(it.date, it.power.toFloat()) } },
+            )
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatTile(stringResource(R.string.average_power), averageText, Modifier.weight(1f).fillMaxHeight())
+                StatTile(stringResource(R.string.days_offline), days.count { it.power <= 0 }.toString(), Modifier.weight(1f).fillMaxHeight())
+                StatTile(stringResource(R.string.outage_count), outages(days).size.toString(), Modifier.weight(1f).fillMaxHeight())
+            }
+            if (other != null) {
+                CompareLine(unit.name, days, MaterialTheme.colorScheme.primary)
+                CompareLine(other.name, otherDays, MaterialTheme.colorScheme.tertiary)
+            }
         }
-        if (other != null) {
-            CompareLine(unit.name, days, MaterialTheme.colorScheme.primary)
-            CompareLine(other.name, otherDays, MaterialTheme.colorScheme.tertiary)
-        }
-        TextButton(onClick = { if (other == null) picking = true else otherName = null }) {
-            Text(stringResource(if (other == null) R.string.compare_button else R.string.compare_stop))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = { if (other == null) picking = true else otherName = null }) {
+                Text(stringResource(if (other == null) R.string.compare_button else R.string.compare_stop))
+            }
+            Box {
+                var choosing by remember { mutableStateOf(false) }
+                TextButton(onClick = { choosing = true }) { Text(stringResource(R.string.share)) }
+                DropdownMenu(choosing, onDismissRequest = { choosing = false }) {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.share_picture)) }, onClick = {
+                        choosing = false
+                        scope.launch {
+                            val chart = layer.toImageBitmap().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false)
+                            val picture = titled(chart, listOfNotNull(unit.name, other?.name).joinToString(" · "), source, paper.toArgb(), ink.toArgb(), density)
+                            share(context, fileName(unit.name, days, "png"), "image/png") { file -> file.outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+                        }
+                    })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.share_csv)) }, onClick = {
+                        choosing = false
+                        share(context, fileName(unit.name, days, "csv"), "text/csv") { it.writeText(historyCsv(unit.name, days, other?.name, otherDays)) }
+                    })
+                }
+            }
         }
     }
 }

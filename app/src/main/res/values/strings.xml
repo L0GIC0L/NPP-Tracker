@@ -70,6 +70,10 @@
         <item quantity="other">Offline for at least %1$d days</item>
     </plurals>
     <string name="power_history">Power history</string>
+    <string name="share">Share</string>
+    <string name="share_picture">Chart as a picture</string>
+    <string name="share_csv">Days as a CSV file</string>
+    <string name="share_source">%1$s to %2$s · NRC daily report</string>
     <string name="compare_button">Compare with another unit</string>
     <string name="compare_with">Compare with</string>
     <string name="compare_search">Search units</string>
@@ -138,6 +142,14 @@
     <string name="rank_full_note">Days at 100% in the last year of reports.</string>
     <string name="rank_operators_note">As the NRC names them, by number of units.</string>
     <string name="days_at_full">%1$d of %2$d days at full power</string>
+    <string name="licenses">Licenses</string>
+    <plurals name="licenses_end">
+        <item quantity="one">%1$d license ends from %2$d to %3$d</item>
+        <item quantity="other">%1$d licenses end from %2$d to %3$d</item>
+    </plurals>
+    <string name="licenses_note">Licenses that end in each five years, as listed by the NRC when this version was made. Most units ask for a renewal, and may run past the date while the NRC decides.</string>
+    <string name="license_ends">Until %1$s</string>
+    <string name="license_ended">Listed until %1$s</string>
     <string name="by_state">By state</string>
     <string name="tap_a_state">Tap a state to see its units.</string>
     <string name="by_type">By reactor type</string>
