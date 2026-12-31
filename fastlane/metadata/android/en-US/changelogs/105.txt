@@ -1,0 +1,1 @@
+A home screen widget shows how much of the fleet is generating and the power of your starred units. It is updated after each daily report, and a tap on a unit opens it.
