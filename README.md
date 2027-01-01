@@ -38,6 +38,7 @@ An Android app that tracks the daily status of every commercial nuclear power re
   - a dated timeline of milestones, plus the target date, capacity, design, power buyer and federal financing
   - links to the sources and the NRC page
   - for a restart that already appears in the NRC daily report (Palisades), its live status and a link to its unit page; that unit is marked "Restarting" in the lists
+- **New reactors**: below the restarts, the reactors under NRC review and those with a construction permit, each with its design, its timeline and a link to the NRC's page
 - **Widget**: how many units are generating, and the power of your starred units, on the home screen
 - **Alerts**, once switched on in Settings: a notification when a starred unit, or any unit, goes offline, comes back or changes by 20 points or more
 - **Settings for the look**, with a search and live previews:
@@ -102,6 +103,7 @@ What is planned next is in [ROADMAP.md](ROADMAP.md).
   A unit that appears in the daily report but is missing from the bundled file still shows up, just without its details.
 - **Why a unit is offline**: the NRC's daily [event notification reports](https://www.nrc.gov/documents-reports/document-collections/events-reports-associated-with/event-notification-reports), looked up when you open an offline unit: the day it went to 0% and the four after it. Most outages are planned and have no report.
 - **Restart projects**: curated by hand from NRC documents and news reports in `app/src/main/assets/restarts.json`. The app also downloads that file from this repository's `main` branch when it refreshes, so you can update the restart list by editing the file on GitHub, with no new build. If the downloaded copy's `updated` date is older than the copy built into the app, the built-in one is used, so bump that date with each edit. The unit tests check the file, so a malformed edit fails the build. Each project has a `stage` (`announced`, `nrc_review`, `approved`, `fuel_load`, `startup` or `operating`) and a list of milestones. A milestone date can be `yyyy-MM-dd`, `yyyy-MM`, a year, a phrase such as `Early 2029`, or empty.
+- **New reactors**: curated by hand from the NRC's project pages in `app/src/main/assets/newreactors.json`, and updated the same way as the restarts. `asks` says what the owner applied for, and `issued` is the day the NRC granted it; leave it out while the review is open.
 
 Power is reported as a percentage of licensed thermal power as of the morning of the report date. Thermal output figures are estimates (licensed MWt × reported power). This project is not affiliated with or endorsed by the NRC.
 
@@ -110,7 +112,7 @@ Power is reported as a percentage of licensed thermal power as of the morning of
 ```
 app/src/main/java/io/github/l0gic0l/npptracker/
 ├── alerts/        the check for a new report while the app is closed, and its notification
-├── data/          NRC download and cache, report parser, unit and fleet statistics, restart projects
+├── data/          NRC download and cache, report parser, unit and fleet statistics, restarts, new reactors
 ├── ui/
 │   ├── NppApp.kt        app shell: look, adaptive navigation suite, about dialog
 │   ├── NppViewModel.kt  state, filtering, sorting, starred units

@@ -49,6 +49,29 @@ class CatalogParserTest {
     }
 
     @Test
+    fun bundledNewReactorsParseAndAreConsistent() {
+        val data = CatalogParser.newReactors(asset("newreactors.json"))
+
+        assertTrue(data.inReview.isNotEmpty())
+        assertEquals(data.projects.size, data.projects.map { it.id }.toSet().size)
+        assertEquals(data.permitted.map { it.issued }.sortedByDescending { it }, data.permitted.map { it.issued })
+        for (reactor in data.projects) {
+            assertTrue(reactor.id, reactor.location.endsWith(", " + reactor.state))
+            assertTrue(reactor.id, reactor.nrcUrl.startsWith("https://www.nrc.gov/"))
+            for (m in reactor.milestones.filter { it.date.contains('-') }) {
+                assertNotEquals("${reactor.id}: bad date ${m.date}", m.date, formatPartialDate(m.date))
+            }
+            // What is done comes first and in order, and nothing done lies after the review of the list.
+            val (done, ahead) = reactor.milestones.partition { it.done }
+            assertEquals(reactor.id, done + ahead, reactor.milestones)
+            assertEquals(reactor.id, done.map { it.date }.sorted(), done.map { it.date })
+            assertTrue(reactor.id, done.last().date <= data.updated.toString())
+            // The day of the permit is a milestone of its own.
+            reactor.issued?.let { assertEquals(reactor.id, it.toString(), done.last().date) }
+        }
+    }
+
+    @Test
     fun palisadesIsLinkedToItsNrcUnit() {
         val palisades = CatalogParser.restarts(asset("restarts.json")).projects.firstOrNull { it.id == "palisades" }
 

@@ -1,0 +1,1 @@
+- New reactors: the Restarts page now also lists the reactors under NRC review and those with a construction permit, with their design, next step and timeline.

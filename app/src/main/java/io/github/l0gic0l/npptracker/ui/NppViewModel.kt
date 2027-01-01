@@ -8,8 +8,11 @@ import androidx.lifecycle.viewModelScope
 import io.github.l0gic0l.npptracker.alerts.DailyCheck
 import io.github.l0gic0l.npptracker.data.AlertPrefs
 import io.github.l0gic0l.npptracker.data.AlertStore
+import io.github.l0gic0l.npptracker.data.CatalogParser
+import io.github.l0gic0l.npptracker.data.CuratedFile
 import io.github.l0gic0l.npptracker.data.EventReports
 import io.github.l0gic0l.npptracker.data.LookStore
+import io.github.l0gic0l.npptracker.data.NewReactorData
 import io.github.l0gic0l.npptracker.data.NrcRepository
 import io.github.l0gic0l.npptracker.data.PowerReport
 import io.github.l0gic0l.npptracker.data.PowerStatus
@@ -17,9 +20,11 @@ import io.github.l0gic0l.npptracker.data.Reactor
 import io.github.l0gic0l.npptracker.data.ReactorUnit
 import io.github.l0gic0l.npptracker.data.RestartData
 import io.github.l0gic0l.npptracker.data.RestartProject
-import io.github.l0gic0l.npptracker.data.RestartRepository
 import io.github.l0gic0l.npptracker.data.UiPrefs
 import io.github.l0gic0l.npptracker.widget.FleetWidget
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,9 +32,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
 
 enum class UnitFilter { ALL, FULL, REDUCED, OFFLINE, STARRED }
 
@@ -49,6 +51,7 @@ data class NppUiState(
     val filter: UnitFilter = UnitFilter.ALL,
     val sort: UnitSort = UnitSort.NAME,
     val restarts: RestartData? = null,
+    val newReactors: NewReactorData? = null,
 ) {
     fun unit(name: String?): ReactorUnit? = units.firstOrNull { it.name == name }
 
@@ -92,10 +95,11 @@ private fun ReactorUnit.matches(query: String): Boolean {
 
 class NppViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = NrcRepository(application)
-    private val restartRepository = RestartRepository(application)
+    private val restartFile = CuratedFile(application, "restarts.json", RestartData::updated, CatalogParser::restarts)
+    private val newReactorFile = CuratedFile(application, "newreactors.json", NewReactorData::updated, CatalogParser::newReactors)
     private val prefs = application.getSharedPreferences(AlertStore.FILE, Context.MODE_PRIVATE)
     private var reactors: Map<String, Reactor> = emptyMap()
-    private var restartJob: Job? = null
+    private var curatedJob: Job? = null
 
     /** Says why a unit went offline. Tests put their own pages behind it. */
     var events = EventReports()
@@ -139,9 +143,10 @@ class NppViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         viewModelScope.launch {
-            val restarts = runCatching { restartRepository.load() }.getOrNull()
-            _state.update { it.copy(restarts = restarts) }
-            refreshRestarts()
+            val restarts = runCatching { restartFile.load() }.getOrNull()
+            val newReactors = runCatching { newReactorFile.load() }.getOrNull()
+            _state.update { it.copy(restarts = restarts, newReactors = newReactors) }
+            refreshCurated()
             reactors = repository.loadReactors()
             val cached = runCatching { repository.loadCachedReport() }.getOrNull()
             if (cached != null) show(cached)
@@ -151,7 +156,7 @@ class NppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun refresh() {
-        refreshRestarts()
+        refreshCurated()
         refreshReport()
     }
 
@@ -171,14 +176,17 @@ class NppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** Fetches the latest restart file; failures are ignored and the current data is kept. */
-    private fun refreshRestarts() {
-        if (restartJob?.isActive == true) return
-        restartJob = viewModelScope.launch {
-            val latest = restartRepository.download() ?: return@launch
+    /** Fetches the latest lists of restarts and new reactors; after a failure the current data is kept. */
+    private fun refreshCurated() {
+        if (curatedJob?.isActive == true) return
+        curatedJob = viewModelScope.launch {
+            val restarts = restartFile.download()
+            val newReactors = newReactorFile.download()
             _state.update { state ->
-                val current = state.restarts
-                if (current == null || !latest.updated.isBefore(current.updated)) state.copy(restarts = latest) else state
+                state.copy(
+                    restarts = state.restarts?.let { restartFile.newer(it, restarts) } ?: restarts,
+                    newReactors = state.newReactors?.let { newReactorFile.newer(it, newReactors) } ?: newReactors,
+                )
             }
         }
     }

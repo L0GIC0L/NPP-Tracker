@@ -184,6 +184,23 @@
     <string name="about_downloaded">Data downloaded %1$s</string>
     <string name="open_nrc_report">NRC report</string>
     <!-- Restarts -->
+    <string name="new_reactors">New reactors</string>
+    <string name="new_reactors_intro">Reactors that are not built yet, by what their owners asked the NRC for. Compared with the NRC\'s project pages on %1$s.</string>
+    <string name="new_reactors_in_review">Under NRC review · %1$d</string>
+    <string name="new_reactors_permitted">Construction permit issued · %1$d</string>
+    <string name="new_reactor_issued">%1$s issued %2$s</string>
+    <string name="new_reactor_asked">%1$s under review</string>
+    <string name="new_reactor_next">Next: %1$s</string>
+    <string name="new_reactor_next_on">Next: %1$s, planned for %2$s</string>
+    <string name="new_reactor_research">Test or research reactor</string>
+    <plurals name="new_reactor_units">
+        <item quantity="one">%1$d unit</item>
+        <item quantity="other">%1$d units</item>
+    </plurals>
+    <string name="mwt_heat_value">%1$s MWt of heat</string>
+    <string name="nrc_project_page">NRC page</string>
+    <string name="show_timeline">Show timeline</string>
+    <string name="hide_timeline">Hide timeline</string>
     <string name="nav_restarts">Restarts</string>
     <string name="restarts_title">Plant restarts</string>
     <string name="restarts_reviewed">Reviewed %1$s</string>

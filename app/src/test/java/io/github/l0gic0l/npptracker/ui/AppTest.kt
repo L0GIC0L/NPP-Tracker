@@ -272,6 +272,22 @@ class AppTest {
     }
 
     @Test
+    fun newReactorsFollowTheRestarts() {
+        open(UiPrefs(theme = ThemeMode.LIGHT, dynamicColor = false))
+        go("Restarts")
+        val page = compose.onAllNodes(hasScrollAction()).onFirst()
+        page.performScrollToNode(hasText("Pioneer Units 1 and 2"))
+        compose.onNodeWithText("Limited work authorization under review").assertExists()
+        compose.onAllNodesWithText("Show timeline").onFirst().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Hide timeline").assertExists()
+        picture("light-new-reactors")
+        page.performScrollToNode(hasText("Construction permit issued Sep 28, 2026"))
+        compose.waitForIdle()
+        picture("light-new-permits")
+    }
+
+    @Test
     fun withReducedMotionEverythingIsThereAtOnce() {
         compose.mainClock.autoAdvance = false
         open(UiPrefs(theme = ThemeMode.LIGHT, dynamicColor = false, reduceMotion = true))
