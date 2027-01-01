@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.l0gic0l.npptracker.alerts.DailyCheck
 import io.github.l0gic0l.npptracker.data.AlertPrefs
 import io.github.l0gic0l.npptracker.data.AlertStore
+import io.github.l0gic0l.npptracker.data.EventReports
 import io.github.l0gic0l.npptracker.data.LookStore
 import io.github.l0gic0l.npptracker.data.NrcRepository
 import io.github.l0gic0l.npptracker.data.PowerReport
@@ -95,6 +96,9 @@ class NppViewModel(application: Application) : AndroidViewModel(application) {
     private val prefs = application.getSharedPreferences(AlertStore.FILE, Context.MODE_PRIVATE)
     private var reactors: Map<String, Reactor> = emptyMap()
     private var restartJob: Job? = null
+
+    /** Says why a unit went offline. Tests put their own pages behind it. */
+    var events = EventReports()
 
     private val _state = MutableStateFlow(
         NppUiState(starred = prefs.getStringSet(AlertStore.STARRED, emptySet()).orEmpty().toSet())

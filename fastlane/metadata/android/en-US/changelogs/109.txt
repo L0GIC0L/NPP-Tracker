@@ -1,0 +1,2 @@
+- A unit that is offline now says why, where its plant reported an event to the NRC, with a link to the report.
+- License dates corrected: 24 units have a renewed license that the NRC's own plant pages do not show yet.

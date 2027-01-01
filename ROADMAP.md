@@ -6,7 +6,6 @@ Power levels come from the NRC's public daily report and nowhere else.
 ## Next
 
 1. **New reactors:** advanced reactor projects under NRC review, next to the restarts.
-2. **Why a unit is offline,** from the NRC's event notifications, where a report names the unit.
 
 ## Not planned
 
@@ -15,6 +14,7 @@ Power levels come from the NRC's public daily report and nowhere else.
 
 ## Done
 
+- 1.9: why a unit is offline, and license dates from the NRC's renewal lists.
 - 1.8: a calendar of how many units were offline each day.
 - 1.7: when licenses end, and sharing a chart or its days.
 - 1.6: rankings, and two units on one chart.

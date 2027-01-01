@@ -38,12 +38,14 @@ import com.github.takahirom.roborazzi.captureScreenRoboImage
 import io.github.l0gic0l.npptracker.data.AccentColor
 import io.github.l0gic0l.npptracker.data.AlertPrefs
 import io.github.l0gic0l.npptracker.data.Corners
+import io.github.l0gic0l.npptracker.data.EventReports
 import io.github.l0gic0l.npptracker.data.PaletteStyle
 import io.github.l0gic0l.npptracker.data.ThemeMode
 import io.github.l0gic0l.npptracker.data.UiPrefs
 import io.github.l0gic0l.npptracker.data.licenses
 import io.github.l0gic0l.npptracker.ui.adaptive.Fold
 import java.io.File
+import java.time.format.DateTimeFormatter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -63,10 +65,11 @@ class AppTest {
 
     private lateinit var model: NppViewModel
 
-    private fun open(prefs: UiPrefs = UiPrefs(theme = ThemeMode.LIGHT, dynamicColor = false), fold: Fold = Fold(), earlier: Int = 0) {
+    private fun open(prefs: UiPrefs = UiPrefs(theme = ThemeMode.LIGHT, dynamicColor = false), fold: Fold = Fold(), earlier: Int = 0, page: (String) -> String = { "" }) {
         writeSampleReport(compose.activity.application, earlier)
         // A factory of its own: the usual one keeps the Application of the first test for all of them.
         model = ViewModelProvider(compose.activity, viewModelFactory { initializer { NppViewModel(compose.activity.application) } })[NppViewModel::class.java]
+        model.events = EventReports(page)
         model.changeLook { prefs }
         compose.setContent { NppApp(model, fold) }
         compose.waitUntil(20_000) { shadowOf(Looper.getMainLooper()).idle(); model.state.value.units.isNotEmpty() }
@@ -109,6 +112,34 @@ class AppTest {
         compose.waitForIdle()
         compose.onNodeWithText("Power history").assertExists()
         picture("light-unit")
+    }
+
+    @Test
+    fun anOfflineUnitSaysWhatItsPlantReported() {
+        val sample = javaClass.getResource("/events-2026-12-29.html")!!.readText()
+        // The report of Hope Creek, moved to the first unit that is off in the made-up days.
+        var moved = ""
+        open(page = { moved })
+        val units = model.state.value.units.filter { it.power == 0 && !it.streakCoversHistory }
+        val told = units.first()
+        val silent = units.last()
+        val since = told.history[told.history.size - told.streakDays].date
+        val number = told.name.takeLastWhile { it.isDigit() }.ifEmpty { "1" }
+        moved = sample.replace("Hope Creek<br", told.name.trimEnd { it.isDigit() || it == ' ' } + "<br").replace("12/28/2026", since.format(DateTimeFormatter.ofPattern("MM/dd/yyyy"))).replace("<td>1</td>", "<td>$number</td>")
+        fun show(name: String) {
+            compose.runOnUiThread { model.showUnit(name) }
+            compose.waitForIdle()
+            compose.waitUntil(10_000) { shadowOf(Looper.getMainLooper()).idle(); compose.onAllNodesWithText("Why it is offline").fetchSemanticsNodes().isNotEmpty() }
+        }
+        show(told.name)
+        compose.waitUntil(10_000) { shadowOf(Looper.getMainLooper()).idle(); compose.onAllNodesWithText("PLANT SHUTDOWN", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitForIdle()
+        picture("light-reason")
+        compose.onNodeWithText("Read the report").performScrollTo().assertIsDisplayed()
+        show(silent.name)
+        compose.waitUntil(10_000) { shadowOf(Looper.getMainLooper()).idle(); compose.onAllNodesWithText("No event report around", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitForIdle()
+        picture("light-reason-none")
     }
 
     @Test
