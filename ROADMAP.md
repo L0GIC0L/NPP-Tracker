@@ -5,7 +5,7 @@ Power levels come from the NRC's public daily report and nowhere else.
 
 ## Next
 
-1. **New reactors:** advanced reactor projects under NRC review, next to the restarts.
+Nothing is left on the list. Ideas are welcome.
 
 ## Not planned
 
@@ -14,6 +14,7 @@ Power levels come from the NRC's public daily report and nowhere else.
 
 ## Done
 
+- 1.10: new reactors, under NRC review or with a construction permit, next to the restarts.
 - 1.9: why a unit is offline, and license dates from the NRC's renewal lists.
 - 1.8: a calendar of how many units were offline each day.
 - 1.7: when licenses end, and sharing a chart or its days.

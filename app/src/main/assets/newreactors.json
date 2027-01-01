@@ -1,0 +1,244 @@
+{
+ "updated": "2027-01-01",
+ "projects": [
+  {
+   "id": "kronos-illinois",
+   "name": "KRONOS at the University of Illinois",
+   "applicant": "University of Illinois Urbana-Champaign",
+   "location": "Champaign County, IL",
+   "state": "IL",
+   "design": "KRONOS MMR, gas-cooled microreactor",
+   "units": 1,
+   "thermalMwt": 45,
+   "research": true,
+   "asks": "Construction permit",
+   "milestones": [
+    {"date": "2026-03-31", "text": "Application submitted", "done": true},
+    {"date": "2026-05-18", "text": "Accepted for review", "done": true},
+    {"date": "2026-12-18", "text": "Draft safety evaluation", "done": true},
+    {"date": "2027-03", "text": "Draft environmental impact statement", "done": false},
+    {"date": "2027-05", "text": "Final safety evaluation", "done": false},
+    {"date": "2027-05", "text": "Final environmental impact statement", "done": false}
+   ],
+   "nrcUrl": "https://www.nrc.gov/licensing-applications/new-reactor-licensing/advanced-reactors/who-were-working-with/advanced-reactor-app-proj/university-of-illinois-urbana-champaign-kronos-micro-modular-reactor-kronos-mmr"
+  },
+  {
+   "id": "pioneer",
+   "name": "Pioneer Units 1 and 2",
+   "applicant": "Palisades SMR, LLC (Holtec)",
+   "location": "Covert, MI",
+   "state": "MI",
+   "design": "SMR-300, pressurized water",
+   "units": 2,
+   "asks": "Limited work authorization",
+   "milestones": [
+    {"date": "2025-12-31", "text": "Application submitted", "done": true},
+    {"date": "2026-02-13", "text": "Accepted for review", "done": true},
+    {"date": "2026-08-31", "text": "Draft safety evaluation", "done": true},
+    {"date": "2027-01-31", "text": "Safety evaluation without open items", "done": false},
+    {"date": "2027-03-31", "text": "Final safety evaluation", "done": false},
+    {"date": "2027-03-31", "text": "Final environmental impact statement", "done": false}
+   ],
+   "nrcUrl": "https://www.nrc.gov/licensing-applications/new-reactor-licensing/advanced-reactors/who-were-working-with/advanced-reactor-app-proj/pioneer-units-1-and-2-limited-work-authorization-app"
+  },
+  {
+   "id": "belews-creek",
+   "name": "Belews Creek",
+   "applicant": "Duke Energy",
+   "location": "Stokes County, NC",
+   "state": "NC",
+   "asks": "Early site permit",
+   "milestones": [
+    {"date": "2025-12-30", "text": "Application submitted", "done": true},
+    {"date": "2026-02-09", "text": "Accepted for review", "done": true},
+    {"date": "2026-07", "text": "Draft safety evaluation", "done": true},
+    {"date": "2026-09-17", "text": "Public hearing", "done": true},
+    {"date": "2026-12", "text": "Draft environmental impact statement", "done": false},
+    {"date": "2027-02", "text": "Final safety evaluation", "done": false},
+    {"date": "2027-03", "text": "Final environmental impact statement", "done": false},
+    {"date": "", "text": "Decision on the permit", "done": false}
+   ],
+   "nrcUrl": "https://www.nrc.gov/licensing-applications/new-reactor-licensing/advanced-reactors/who-were-working-with/advanced-reactor-app-proj/dukeenergy"
+  },
+  {
+   "id": "blue-energy-victoria",
+   "name": "Blue Energy Center, Port of Victoria Unit 1",
+   "applicant": "Blue Energy Global, Inc.",
+   "location": "Victoria County, TX",
+   "state": "TX",
+   "design": "BWRX-300, boiling water",
+   "units": 1,
+   "capacityMwe": 300,
+   "asks": "Limited work authorization",
+   "milestones": [
+    {"date": "2026-09-15", "text": "Application submitted", "done": true},
+    {"date": "2026-11-13", "text": "Accepted for review", "done": true},
+    {"date": "2027-06", "text": "Draft safety evaluation", "done": false},
+    {"date": "2027-06", "text": "Draft environmental impact statement", "done": false},
+    {"date": "2027-10", "text": "Final safety evaluation", "done": false},
+    {"date": "2027-10", "text": "Final environmental impact statement", "done": false}
+   ],
+   "nrcUrl": "https://www.nrc.gov/licensing-applications/new-reactor-licensing/advanced-reactors/who-were-working-with/advanced-reactor-app-proj/blue-energy-center-port-victoria-nuclear-unit-1"
+  },
+  {
+   "id": "last-energy-caldwell",
+   "name": "Last Energy Caldwell Site",
+   "applicant": "Last Energy, Inc.",
+   "location": "Caldwell County, TX",
+   "state": "TX",
+   "design": "PWR-20, pressurized water",
+   "units": 1,
+   "capacityMwe": 20,
+   "asks": "Limited work authorization",
+   "milestones": [
+    {"date": "2026-10-20", "text": "Application submitted", "done": true},
+    {"date": "2026-11-19", "text": "Accepted for review", "done": true},
+    {"date": "2027-09", "text": "Draft safety evaluation", "done": false},
+    {"date": "2027-09", "text": "Draft environmental review", "done": false},
+    {"date": "2027-12", "text": "Final safety evaluation", "done": false},
+    {"date": "2027-12", "text": "Final environmental review", "done": false}
+   ],
+   "nrcUrl": "https://www.nrc.gov/licensing-applications/new-reactor-licensing/advanced-reactors/who-were-working-with/advanced-reactor-app-proj/last-energy-inc-caldwell-site-caldwell-county-texas"
+  },
+  {
+   "id": "project-matador",
+   "name": "Project Matador Nuclear Units 1 to 4",
+   "applicant": "Fermi America, LLC",
+   "location": "Carson County, TX",
+   "state": "TX",
+   "design": "AP1000, pressurized water",
+   "units": 4,
+   "asks": "Combined license",
+   "milestones": [
+    {"date": "2025-06-17", "text": "First part of the application submitted", "done": true},
+    {"date": "2025-09-05", "text": "Parts 1 and 2 of 3 accepted for review", "done": true},
+    {"date": "2026-09-30", "text": "Draft environmental impact statement", "done": true},
+    {"date": "2026-12", "text": "Final environmental impact statement", "done": false},
+    {"date": "2027-10-31", "text": "Last part of the application, on the site", "done": false},
+    {"date": "2027-12-15", "text": "Review schedule set", "done": false},
+    {"date": "", "text": "Decision on the license", "done": false}
+   ],
+   "nrcUrl": "https://www.nrc.gov/licensing-applications/new-reactor-licensing/large-light-water-reactors/combined-license-apps-for-new-reactors/fermi-america-president-donald-j-trump-advanced-energy-and-intelligence-campus-units-1-4"
+  },
+  {
+   "id": "long-mott",
+   "name": "Long Mott Generating Station",
+   "applicant": "Long Mott Energy, LLC (Dow, X-energy)",
+   "location": "Calhoun County, TX",
+   "state": "TX",
+   "design": "Xe-100, gas-cooled",
+   "units": 4,
+   "capacityMwe": 320,
+   "asks": "Construction permit",
+   "issued": "2026-11-08",
+   "milestones": [
+    {"date": "2025-03-31", "text": "Application submitted", "done": true},
+    {"date": "2025-05-12", "text": "Accepted for review", "done": true},
+    {"date": "2026-05-18", "text": "Environmental assessment: no significant impact", "done": true},
+    {"date": "2026-10", "text": "Final safety evaluation", "done": true},
+    {"date": "2026-11-08", "text": "NRC approved the construction permit", "done": true},
+    {"date": "", "text": "Operating license, needed before fuel loading", "done": false}
+   ],
+   "nrcUrl": "https://www.nrc.gov/licensing-applications/new-reactor-licensing/advanced-reactors/who-were-working-with/advanced-reactor-app-proj/long-mott-energy-llc"
+  },
+  {
+   "id": "clinch-river",
+   "name": "Clinch River",
+   "applicant": "Tennessee Valley Authority",
+   "location": "Oak Ridge, TN",
+   "state": "TN",
+   "design": "BWRX-300, boiling water",
+   "units": 1,
+   "capacityMwe": 300,
+   "asks": "Construction permit",
+   "issued": "2026-09-28",
+   "milestones": [
+    {"date": "2019", "text": "Early site permit issued", "done": true},
+    {"date": "2025-05-20", "text": "Application completed", "done": true},
+    {"date": "2025-07-09", "text": "Accepted for review", "done": true},
+    {"date": "2026-04-06", "text": "Final environmental impact statement", "done": true},
+    {"date": "2026-06-25", "text": "Final safety evaluation", "done": true},
+    {"date": "2026-09-28", "text": "NRC approved the construction permit", "done": true},
+    {"date": "", "text": "Operating license, needed before fuel loading", "done": false}
+   ],
+   "nrcUrl": "https://www.nrc.gov/licensing-applications/new-reactor-licensing/advanced-reactors/who-were-working-with/advanced-reactor-app-proj/tva-clinch-river-cpa"
+  },
+  {
+   "id": "kemmerer",
+   "name": "Kemmerer Power Station Unit 1",
+   "applicant": "US SFR Owner, LLC (TerraPower)",
+   "location": "Lincoln County, WY",
+   "state": "WY",
+   "design": "Natrium, sodium-cooled fast reactor",
+   "units": 1,
+   "capacityMwe": 345,
+   "asks": "Construction permit",
+   "issued": "2026-03-09",
+   "milestones": [
+    {"date": "2024-03-28", "text": "Application submitted", "done": true},
+    {"date": "2025-10", "text": "Final environmental impact statement", "done": true},
+    {"date": "2025-12", "text": "Final safety evaluation", "done": true},
+    {"date": "2026-03-09", "text": "NRC issued the construction permit", "done": true},
+    {"date": "", "text": "Operating license, needed before operation", "done": false}
+   ],
+   "nrcUrl": "https://www.nrc.gov/licensing-applications/new-reactor-licensing/advanced-reactors/who-were-working-with/past-licensing-activities/kemmerer-power-station-unit-1"
+  },
+  {
+   "id": "hermes-2",
+   "name": "Hermes 2",
+   "applicant": "Kairos Power LLC",
+   "location": "Oak Ridge, TN",
+   "state": "TN",
+   "design": "Test reactors cooled by molten fluoride salt",
+   "units": 2,
+   "thermalMwt": 70,
+   "research": true,
+   "asks": "Construction permit",
+   "issued": "2024-11-21",
+   "milestones": [
+    {"date": "2023-07-14", "text": "Application submitted", "done": true},
+    {"date": "2023-09-11", "text": "Accepted for review", "done": true},
+    {"date": "2024-11-21", "text": "NRC issued the construction permits", "done": true}
+   ],
+   "nrcUrl": "https://www.nrc.gov/facilities-safety/non-power-facilities/new-facility-licensing/hermes-2-kairos-application"
+  },
+  {
+   "id": "msrr-abilene",
+   "name": "Molten Salt Research Reactor",
+   "applicant": "Abilene Christian University",
+   "location": "Abilene, TX",
+   "state": "TX",
+   "design": "Research reactor with fuel dissolved in salt",
+   "units": 1,
+   "thermalMwt": 1,
+   "research": true,
+   "asks": "Construction permit",
+   "issued": "2024-09-16",
+   "milestones": [
+    {"date": "2022-08-12", "text": "Application submitted", "done": true},
+    {"date": "2024-03-14", "text": "Environmental assessment", "done": true},
+    {"date": "2024-09-16", "text": "NRC issued the construction permit", "done": true}
+   ],
+   "nrcUrl": "https://www.nrc.gov/facilities-safety/non-power-facilities/new-facility-licensing/msrr-abilene-christian-university-application"
+  },
+  {
+   "id": "hermes",
+   "name": "Hermes",
+   "applicant": "Kairos Power LLC",
+   "location": "Oak Ridge, TN",
+   "state": "TN",
+   "design": "Test reactor cooled by molten fluoride salt",
+   "units": 1,
+   "thermalMwt": 35,
+   "research": true,
+   "asks": "Construction permit",
+   "issued": "2023-12-14",
+   "milestones": [
+    {"date": "2021-09-29", "text": "Application submitted", "done": true},
+    {"date": "2021-11-29", "text": "Accepted for review", "done": true},
+    {"date": "2023-12-14", "text": "NRC issued the construction permit", "done": true}
+   ],
+   "nrcUrl": "https://www.nrc.gov/facilities-safety/non-power-facilities/new-facility-licensing/hermes-kairos-application"
+  }
+ ]
+}

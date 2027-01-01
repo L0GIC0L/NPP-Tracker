@@ -131,6 +131,7 @@ fun RestartsScreen(
                             modifier = Modifier.padding(horizontal = 4.dp),
                         )
                     }
+                    state.newReactors?.let { newReactors(it) }
                 },
             )
         }
@@ -293,7 +294,7 @@ private fun LiveStatus(unit: ReactorUnit, onUnitClick: (String) -> Unit) {
 
 /** A vertical timeline: filled dots for completed milestones, hollow dots for upcoming ones. */
 @Composable
-private fun Timeline(milestones: List<Milestone>) {
+internal fun Timeline(milestones: List<Milestone>) {
     val colors = MaterialTheme.colorScheme
     val doneText = stringResource(R.string.milestone_done)
     val upcomingText = stringResource(R.string.milestone_upcoming)
