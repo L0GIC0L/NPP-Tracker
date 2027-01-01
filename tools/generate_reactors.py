@@ -12,12 +12,18 @@ import json
 import re
 import time
 import urllib.request
+from datetime import datetime, timedelta
 from pathlib import Path
 
 BASE = "https://www.nrc.gov"
 LIST_URL = BASE + "/facilities-safety/operating-reactors/list-power-reactor-units"
 STATUS_URL = (BASE + "/documents-reports/document-collections/events-reports-associated-with/"
               "power-reactor-status-reports/PowerReactorStatusForLast365Days.txt")
+RENEWALS = [
+    BASE + "/licensing-applications/status-initial-license-renewal-applications-and-industry-initiatives",
+    BASE + "/licensing-applications/operating-reactor-licensing/reactor-license-renewal/"
+           "status-subsequent-license-renewal-applications",
+]
 OUT = Path(__file__).resolve().parent.parent / "app/src/main/assets/reactors.json"
 
 # The daily status report and the reactor list spell a few units differently.
@@ -91,6 +97,45 @@ def parse_plant_page(page, fallback_name):
     }
 
 
+def letters(name):
+    return re.sub(r"[^a-z]", "", name.lower().replace("st. ", "saint "))
+
+
+def day(written):
+    return datetime.strptime(written, "%m/%d/%Y" if len(written.split("/")[2]) == 4 else "%m/%d/%y")
+
+
+def apply_renewals(units, page):
+    """Correct the license dates from one of the NRC's lists of renewals, which the plant pages can be years behind.
+
+    The lists give the day the renewed license takes over from the one before it, or for some units the day it ends.
+    """
+    for row in re.findall(r"<tr.*?</tr>", page[page.rfind("Completed Applications"):], flags=re.S):
+        cells = [text(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", row, flags=re.S)]
+        if len(cells) != 4 or not re.match(r"\d", cells[2]):
+            continue
+        by_unit = dict((n, d) for d, n in re.findall(r"([\d/]{8,10}) \(Unit (\d)\)", cells[3]))
+        single = re.fullmatch(r"[\d/]{8,10}", cells[3])
+        for unit in units:
+            plant, _, number = unit["name"].rpartition(" ") if unit["name"][-1].isdigit() else (unit["name"], "", "")
+            plant = letters(plant).removesuffix("station")
+            if plant not in letters(cells[0]) or (number and number not in re.findall(r"\d", cells[0])):
+                continue
+            listed = by_unit.get(number) or (single and cells[3])
+            if not listed or not unit["licenseExpires"]:
+                continue
+            start, ends = day(listed), day(unit["licenseExpires"])
+            if start - ends > timedelta(days=365):
+                new = start  # The list gives the end of the renewed license.
+            elif abs(start - ends) < timedelta(days=5):
+                new = ends.replace(year=ends.year + 20)
+            else:
+                continue  # The plant page has this renewal.
+            renewed = day(re.match(r"[\d/]+", cells[2])[0])
+            print(f"{unit['name']:<28} renewed {renewed:%m/%d/%Y}: {unit['licenseExpires']} becomes {new:%m/%d/%Y}")
+            unit["licenseExpires"], unit["licenseRenewed"] = f"{new:%m/%d/%Y}", f"{renewed:%m/%d/%Y}"
+
+
 def main():
     status_names = {line.split("|")[1] for line in fetch(STATUS_URL).splitlines()[1:] if "|" in line}
     listing = fetch(LIST_URL)
@@ -120,6 +165,9 @@ def main():
         units.append(unit)
         print(f"{unit['name']:<28} {unit.get('licensedMwt')} MWt  {unit.get('licenseIssued')} "
               f"{unit.get('licenseRenewed')} {unit.get('licenseExpires')}  {unit.get('vendor')}")
+
+    for url in RENEWALS:
+        apply_renewals(units, fetch(url))
 
     missing = status_names - {u["name"] for u in units}
     if missing:

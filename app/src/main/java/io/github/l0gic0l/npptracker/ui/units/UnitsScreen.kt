@@ -16,11 +16,13 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import io.github.l0gic0l.npptracker.data.OfflineReason
 import io.github.l0gic0l.npptracker.ui.NppUiState
 import io.github.l0gic0l.npptracker.ui.UnitFilter
 import io.github.l0gic0l.npptracker.ui.UnitSort
 import io.github.l0gic0l.npptracker.ui.motion.FadeThrough
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 /**
  * The unit list and the selected unit's details. On phones the two are shown one at a time;
@@ -40,6 +42,7 @@ fun UnitsScreen(
     onSortChange: (UnitSort) -> Unit,
     onToggleStar: (String) -> Unit,
     onOpenRestarts: () -> Unit,
+    reason: suspend (String, LocalDate) -> OfflineReason,
 ) {
     val scope = rememberCoroutineScope()
     val showUnit: (String) -> Unit = { name ->
@@ -91,6 +94,7 @@ fun UnitsScreen(
                                 onToggleStar = { onToggleStar(unit.name) },
                                 onUnitClick = showUnit,
                                 onOpenRestarts = onOpenRestarts,
+                                reason = reason,
                             )
                         }
                     }

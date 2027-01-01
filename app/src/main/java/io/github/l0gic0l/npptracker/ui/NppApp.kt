@@ -166,6 +166,7 @@ private fun AppShell(viewModel: NppViewModel, prefs: UiPrefs) {
                     onSortChange = viewModel::setSort,
                     onToggleStar = viewModel::toggleStar,
                     onOpenRestarts = { destination = AppDestination.RESTARTS },
+                    reason = { unit, since -> viewModel.events.reason(unit, since) },
                 )
                 AppDestination.OVERVIEW -> OverviewScreen(
                     state = state,

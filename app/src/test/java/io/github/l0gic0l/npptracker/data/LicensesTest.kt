@@ -14,6 +14,8 @@ class LicensesTest {
         assertEquals(units.size, all.size)
         assertEquals(all.map { it.expires }.sorted(), all.map { it.expires })
         assertEquals(LocalDate.of(2034, 5, 20), all.first { it.unit.name == "Arkansas Nuclear 1" }.expires)
+        // Renewed in 2025: the NRC's page of the plant still had the old date a year later.
+        assertEquals(LocalDate.of(2053, 2, 6), all.first { it.unit.name == "Oconee 1" }.expires)
     }
 
     @Test fun periodsCoverEveryLicenseWithoutGaps() {

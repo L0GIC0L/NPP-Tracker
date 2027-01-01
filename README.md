@@ -19,6 +19,7 @@ An Android app that tracks the daily status of every commercial nuclear power re
 - **Unit details**:
   - a 30-day, 90-day or 1-year power chart (tap or drag to read a day's value)
   - outage history and how long the unit has been online or offline
+  - why it is offline, where the plant reported an event to the NRC, with a link to the report
   - estimated thermal output, licensing data, vendor and containment type
   - a second unit on the same chart, to compare the two
   - sharing the chart as a picture, or its days as a CSV file
@@ -92,13 +93,14 @@ What is planned next is in [ROADMAP.md](ROADMAP.md).
 ## Data sources
 
 - **Power levels**: the NRC [Power Reactor Status Report](https://www.nrc.gov/documents-reports/document-collections/events-reports-associated-with/power-reactor-status-reports/ps). The app downloads the 365-day text file, which the NRC updates every day. The app refreshes it on launch when the cached copy is more than an hour old, and whenever you pull to refresh.
-- **Unit details**: the NRC [list of operating power reactor units](https://www.nrc.gov/facilities-safety/operating-reactors/list-power-reactor-units) and each unit's NRC page. These are bundled in `app/src/main/assets/reactors.json`. When the NRC adds or removes a unit, regenerate the file:
+- **Unit details**: the NRC [list of operating power reactor units](https://www.nrc.gov/facilities-safety/operating-reactors/list-power-reactor-units) and each unit's NRC page. Those pages can be years behind on renewed licenses, so the dates are corrected from the NRC's lists of [initial](https://www.nrc.gov/licensing-applications/status-initial-license-renewal-applications-and-industry-initiatives) and [subsequent](https://www.nrc.gov/licensing-applications/operating-reactor-licensing/reactor-license-renewal/status-subsequent-license-renewal-applications) renewals. These are bundled in `app/src/main/assets/reactors.json`. When the NRC adds or removes a unit, regenerate the file:
 
   ```sh
   python3 tools/generate_reactors.py
   ```
 
   A unit that appears in the daily report but is missing from the bundled file still shows up, just without its details.
+- **Why a unit is offline**: the NRC's daily [event notification reports](https://www.nrc.gov/documents-reports/document-collections/events-reports-associated-with/event-notification-reports), looked up when you open an offline unit: the day it went to 0% and the four after it. Most outages are planned and have no report.
 - **Restart projects**: curated by hand from NRC documents and news reports in `app/src/main/assets/restarts.json`. The app also downloads that file from this repository's `main` branch when it refreshes, so you can update the restart list by editing the file on GitHub, with no new build. If the downloaded copy's `updated` date is older than the copy built into the app, the built-in one is used, so bump that date with each edit. The unit tests check the file, so a malformed edit fails the build. Each project has a `stage` (`announced`, `nrc_review`, `approved`, `fuel_load`, `startup` or `operating`) and a list of milestones. A milestone date can be `yyyy-MM-dd`, `yyyy-MM`, a year, a phrase such as `Early 2029`, or empty.
 
 Power is reported as a percentage of licensed thermal power as of the morning of the report date. Thermal output figures are estimates (licensed MWt × reported power). This project is not affiliated with or endorsed by the NRC.

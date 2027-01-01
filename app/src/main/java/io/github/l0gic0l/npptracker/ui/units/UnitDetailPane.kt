@@ -79,6 +79,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.l0gic0l.npptracker.R
 import io.github.l0gic0l.npptracker.data.DailyPower
+import io.github.l0gic0l.npptracker.data.OfflineReason
 import io.github.l0gic0l.npptracker.data.Reactor
 import io.github.l0gic0l.npptracker.data.ReactorUnit
 import io.github.l0gic0l.npptracker.data.RestartProject
@@ -123,6 +124,7 @@ fun UnitDetailPane(
     onToggleStar: () -> Unit,
     onUnitClick: (String) -> Unit,
     onOpenRestarts: () -> Unit,
+    reason: suspend (String, LocalDate) -> OfflineReason,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val uriHandler = LocalUriHandler.current
@@ -171,6 +173,7 @@ fun UnitDetailPane(
             ) {
                 StatusCard(unit, Modifier.arriving(0))
                 if (restart != null) RestartProjectCard(restart, onOpenRestarts)
+                ReasonCard(unit, reason, onOpen = { url -> runCatching { uriHandler.openUri(url) } }, Modifier.arriving(1))
                 HistoryCard(unit, others, reportDate, Modifier.arriving(1))
                 OutagesCard(unit, Modifier.arriving(2))
                 DetailsCard(unit.reactor, Modifier.arriving(3))

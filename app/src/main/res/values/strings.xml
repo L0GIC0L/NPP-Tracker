@@ -142,6 +142,11 @@
     <string name="rank_full_note">Days at 100% in the last year of reports.</string>
     <string name="rank_operators_note">As the NRC names them, by number of units.</string>
     <string name="days_at_full">%1$d of %2$d days at full power</string>
+    <string name="reason">Why it is offline</string>
+    <string name="reason_source">NRC event notification %1$s, %2$s. What the plant told first; later findings are not in it.</string>
+    <string name="reason_open">Read the report</string>
+    <string name="reason_none">No event report around %1$s says that this unit had to stop. A planned outage, such as refueling, needs none.</string>
+    <string name="reason_failed">The NRC\'s event reports could not be loaded.</string>
     <string name="outages">Units offline each day</string>
     <string name="outages_note">From %1$d on the lightest day to %2$d on the darkest. Most units refuel in spring or fall, when demand is low. Tap a day to see which.</string>
     <string name="outages_all">Show all %1$d months</string>
